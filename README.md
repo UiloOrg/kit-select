@@ -6,7 +6,6 @@
 
 - 分类：表单
 - 起始版本：0.1.0
-- 文档：[select](../../../docs/components/select.md)
 
 ## 安装
 
@@ -61,23 +60,23 @@ const options = [
 
 ### 属性
 
-| 属性           | 类型             | 默认值  | 说明             |
-| -------------- | ---------------- | ------- | ---------------- |
-| `modelValue?`  | `string          | number` | `''`             | 双向绑定值。 |
-| `options`      | `SelectOption[]` | `—`     | 选项列表。       |
-| `size?`        | `'sm'            | 'md'    | 'lg'`            | `'md'`       | 控件高度。 |
-| `placeholder?` | `string`         | `—`     | 空值时的占位项。 |
-| `disabled?`    | `boolean`        | `false` | 是否禁用。       |
-| `invalid?`     | `boolean`        | `false` | 错误态。         |
-| `id?`          | `string`         | `—`     | 原生 id。        |
-| `name?`        | `string`         | `—`     | 原生 name。      |
+| 属性 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `modelValue?` | `string | number` | `''` | 双向绑定值。 |
+| `options` | `SelectOption[]` | `—` | 选项列表。 |
+| `size?` | `'sm' | 'md' | 'lg'` | `'md'` | 控件高度。 |
+| `placeholder?` | `string` | `—` | 空值时的占位项。 |
+| `disabled?` | `boolean` | `false` | 是否禁用。 |
+| `invalid?` | `boolean` | `false` | 错误态。 |
+| `id?` | `string` | `—` | 原生 id。 |
+| `name?` | `string` | `—` | 原生 name。 |
 
 ### 事件
 
-| 事件                | 参数              | 说明               |
-| ------------------- | ----------------- | ------------------ |
-| `update:modelValue` | `[value: string]` | 选中值变化。       |
-| `change`            | `[value: string]` | 原生 change 事件。 |
+| 事件 | 参数 | 说明 |
+| --- | --- | --- |
+| `update:modelValue` | `[value: string]` | 选中值变化。 |
+| `change` | `[value: string]` | 原生 change 事件。 |
 
 ## 示例
 
