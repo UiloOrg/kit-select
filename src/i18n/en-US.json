@@ -1,0 +1,15 @@
+{
+  "meta.title": "Select",
+  "meta.description": "Native select wrapper with placeholder, disabled options and sizes.",
+  "props.modelValue": "Bound value.",
+  "props.options": "Option list.",
+  "props.size": "Control height.",
+  "props.placeholder": "Placeholder option shown for an empty value.",
+  "props.disabled": "Whether interaction is disabled.",
+  "props.invalid": "Invalid state.",
+  "props.id": "Native id.",
+  "props.name": "Native name.",
+  "events.update:modelValue": "Emitted when the selected value changes.",
+  "events.change": "Native change event.",
+  "examples.BasicDemo": "Basic usage"
+}
