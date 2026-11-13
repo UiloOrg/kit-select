@@ -60,23 +60,23 @@ const options = [
 
 ### Props
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `modelValue?` | `string | number` | `''` | Bound value. |
-| `options` | `SelectOption[]` | `—` | Option list. |
-| `size?` | `'sm' | 'md' | 'lg'` | `'md'` | Control height. |
-| `placeholder?` | `string` | `—` | Placeholder option shown for an empty value. |
-| `disabled?` | `boolean` | `false` | Whether interaction is disabled. |
-| `invalid?` | `boolean` | `false` | Invalid state. |
-| `id?` | `string` | `—` | Native id. |
-| `name?` | `string` | `—` | Native name. |
+| Prop           | Type             | Default | Description                                  |
+| -------------- | ---------------- | ------- | -------------------------------------------- |
+| `modelValue?`  | `string          | number` | `''`                                         | Bound value. |
+| `options`      | `SelectOption[]` | `—`     | Option list.                                 |
+| `size?`        | `'sm'            | 'md'    | 'lg'`                                        | `'md'`       | Control height. |
+| `placeholder?` | `string`         | `—`     | Placeholder option shown for an empty value. |
+| `disabled?`    | `boolean`        | `false` | Whether interaction is disabled.             |
+| `invalid?`     | `boolean`        | `false` | Invalid state.                               |
+| `id?`          | `string`         | `—`     | Native id.                                   |
+| `name?`        | `string`         | `—`     | Native name.                                 |
 
 ### Events
 
-| Event | Payload | Description |
-| --- | --- | --- |
+| Event               | Payload           | Description                              |
+| ------------------- | ----------------- | ---------------------------------------- |
 | `update:modelValue` | `[value: string]` | Emitted when the selected value changes. |
-| `change` | `[value: string]` | Native change event. |
+| `change`            | `[value: string]` | Native change event.                     |
 
 ## Examples
 
