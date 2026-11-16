@@ -2,7 +2,7 @@
 import { UFormField } from '@uilo/kit-form-field';
 import { ref } from 'vue';
 
-import { USelect } from '../src';
+import { USelect } from '@uilo/kit-select';
 
 const locale = ref('zh-CN');
 const options = [

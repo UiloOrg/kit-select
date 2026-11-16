@@ -24,6 +24,9 @@ importers:
       '@uilo/cli-rules':
         specifier: ^0.1.0
         version: 0.1.0
+      '@uilo/kit-form-field':
+        specifier: ^0.1.0
+        version: 0.1.0(vue@3.5.45(typescript@5.9.3))
       '@uilo/lint-config':
         specifier: ^0.1.0
         version: 0.1.0(@typescript-eslint/utils@8.72.2(eslint@9.39.5)(typescript@5.9.3))(typescript@5.9.3)
@@ -948,6 +951,12 @@ packages:
 
   '@uilo/kit-config@0.1.0':
     resolution: {integrity: sha512-KrM65gnCfyz5MxAL6O5DKhsMxjilNa3Cd6vVCzErcyPcxiacC69+lIE0Cht9Yj33ebvt8SWaxYS4fsWoshRjsQ==}
+    engines: {node: '>=24'}
+    peerDependencies:
+      vue: ^3.5.0
+
+  '@uilo/kit-form-field@0.1.0':
+    resolution: {integrity: sha512-tkj05n1aNvvbJqKKXEzJZ3NhBQTf4bhVY6OiiXrROAsAOV05J7toykDjTgF97VlpRzSPk+cgG0jUDKHFsysOlA==}
     engines: {node: '>=24'}
     peerDependencies:
       vue: ^3.5.0
@@ -4208,6 +4217,10 @@ snapshots:
   '@uilo/kit-config@0.1.0(vue@3.5.45(typescript@5.9.3))':
     dependencies:
       '@uilo/kit-overlay': 0.1.0(vue@3.5.45(typescript@5.9.3))
+      vue: 3.5.45(typescript@5.9.3)
+
+  '@uilo/kit-form-field@0.1.0(vue@3.5.45(typescript@5.9.3))':
+    dependencies:
       vue: 3.5.45(typescript@5.9.3)
 
   '@uilo/kit-overlay@0.1.0(vue@3.5.45(typescript@5.9.3))':
