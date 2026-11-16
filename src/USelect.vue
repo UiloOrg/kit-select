@@ -31,7 +31,7 @@ const model = computed({
       class="u-select__control"
       :name="name"
       :disabled="disabled"
-      :aria-invalid="invalid || undefined"
+      v-bind="invalid ? { 'aria-invalid': 'true' } : {}"
       @change="emit('change', ($event.target as HTMLSelectElement).value)"
     >
       <option v-if="placeholder" value="" disabled>{{ placeholder }}</option>
