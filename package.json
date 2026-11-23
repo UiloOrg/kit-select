@@ -40,8 +40,9 @@
   "devDependencies": {
     "@playwright/test": "^1.49.1",
     "@uilo/cli-config": "^0.1.1",
-    "@uilo/cli-docs": "^0.1.0",
+    "@uilo/cli-docs": "^0.1.2",
     "@uilo/cli-rules": "^0.1.0",
+    "@uilo/kit-button": "^0.1.1",
     "@uilo/lint-config": "^0.1.1",
     "@uilo/test-utils": "^0.1.0",
     "@vitejs/plugin-vue": "^5.2.1",
@@ -71,7 +72,12 @@
   "packageManager": "pnpm@9.15.0",
   "prettier": "@uilo/lint-config/prettier",
   "dependencies": {
-    "@uilo/kit-config": "^0.1.1"
+    "@uilo/kit-config": "^0.1.1",
+    "@uilo/kit-dropdown": "^0.1.1",
+    "@uilo/kit-overlay": "^0.1.1",
+    "@uilo/kit-use-id": "^0.1.1",
+    "@uilo/kit-tokens": "^0.1.1",
+    "@uilo/kit-style": "^0.1.0"
   },
   "repository": {
     "type": "git",
@@ -80,5 +86,17 @@
   "publishConfig": {
     "registry": "http://localhost:4873",
     "access": "restricted"
+  },
+  "uilo": {
+    "examplesOrder": [
+      "BasicDemo",
+      "FeaturesDemo",
+      "FilterDemo",
+      "MultipleDemo",
+      "RemoteDemo",
+      "CollapseDemo",
+      "PlacementDemo",
+      "InnerDemo"
+    ]
   }
 }

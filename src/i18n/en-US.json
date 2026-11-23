@@ -11,5 +11,13 @@
   "props.name": "Native name.",
   "events.update:modelValue": "Emitted when the selected value changes.",
   "events.change": "Native change event.",
-  "examples.BasicDemo": "Basic usage"
+  "examples.BasicDemo": "Basic usage",
+  "examples.FeaturesDemo": "Prefix and suffix",
+  "examples.FilterDemo": "Local filter",
+  "examples.MultipleDemo": "Multiple",
+  "examples.RemoteDemo": "Remote search",
+  "examples.CollapseDemo": "Collapsed tags",
+  "examples.PlacementDemo": "Fixed placement",
+  "examples.InnerDemo": "Inner dropdown",
+  "props.subComponents": "Subcomponent configuration."
 }

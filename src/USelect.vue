@@ -1,66 +1,635 @@
 <script setup lang="ts">
-import { useComponentSize } from '@uilo/kit-config';
-import { computed } from 'vue';
+import { useComponentSize, useUiloLocale } from '@uilo/kit-config';
+import { UDropdown, type DropdownExpose, type DropdownProps } from '@uilo/kit-dropdown';
+import { useId } from '@uilo/kit-use-id';
+import { computed, nextTick, onBeforeUnmount, ref, useSlots, watch } from 'vue';
 
-import type { Emits, Props } from './select.types';
+import { mergeSubEvents, mergeSubProps } from './sub-components';
+
+import type { Emits, Props, SelectOption, SelectValue } from './select.types';
 
 const props = withDefaults(defineProps<Props>(), {
   modelValue: '',
+  options: () => [],
   placeholder: '',
   disabled: false,
   invalid: false,
+  multiple: false,
+  filterable: false,
+  remote: false,
+  debounce: 300,
+  emptyText: '',
+  loadingText: '',
+  multipleLimit: 0,
+  collapseTags: false,
+  maxCollapseTags: 1,
+  allowCreate: false,
+  defaultFirstOption: false,
+  placement: 'bottom',
+  adaptive: true,
+  subComponents: () => ({}),
 });
 const emit = defineEmits<Emits>();
-
+const slots = useSlots();
 const size = useComponentSize(props, ['sm', 'md', 'lg']);
+const { locale } = useUiloLocale();
 
-const model = computed({
-  get: () => String(props.modelValue ?? ''),
-  set: (value: string) => emit('update:modelValue', value),
+const open = ref(false);
+const query = ref('');
+const activeIndex = ref(-1);
+const remoteLoading = ref(false);
+const isLoading = computed(() => props.loading || remoteLoading.value);
+const remoteOptions = ref<SelectOption[]>([]);
+const labelCache = ref<Record<string, string>>({});
+const rootEl = ref<HTMLElement | null>(null);
+const inputEl = ref<HTMLInputElement | null>(null);
+const listId = useId('u-select-list');
+const openVersion = ref(0);
+const placement = ref<'bottom' | 'top'>('bottom');
+const dropdownRef = ref<DropdownExpose | null>(null);
+
+const dropdownProps = computed<Partial<DropdownProps>>(() => {
+  const inner = props.subComponents?.dropdown;
+  const { panelClass, ...rest } = inner?.props ?? {};
+  const own: Partial<DropdownProps> = {
+    open: open.value,
+    manual: true,
+    block: true,
+    matchWidth: true,
+    contentRole: 'listbox',
+    ariaMultiselectable: props.multiple,
+    panelId: listId,
+    placement: placement.value === 'top' ? 'top-start' : 'bottom-start',
+  };
+  const merged = mergeSubProps(rest, own, [
+    'open',
+    'manual',
+    'block',
+    'matchWidth',
+    'contentRole',
+    'ariaMultiselectable',
+    'panelId',
+    'placement',
+  ]);
+  return { ...merged, panelClass: ['u-select__panel', panelClass].filter(Boolean).join(' ') };
+});
+
+const dropdownEvents = computed(() =>
+  mergeSubEvents(props.subComponents?.dropdown?.events, {
+    'update:open': (value: boolean) => {
+      open.value = value;
+    },
+  }),
+);
+
+let searchTimer: ReturnType<typeof setTimeout> | undefined;
+let requestId = 0;
+
+const values = computed<SelectValue[]>(() => {
+  if (props.multiple) return Array.isArray(props.modelValue) ? props.modelValue : [];
+  const value = props.modelValue;
+  return value === undefined || value === null || value === '' || Array.isArray(value)
+    ? []
+    : [value];
+});
+
+const sourceOptions = computed<SelectOption[]>(() =>
+  props.remote ? remoteOptions.value : props.options,
+);
+
+const allOptions = computed<SelectOption[]>(() => {
+  const map = new Map<string, SelectOption>();
+  for (const option of [...props.options, ...remoteOptions.value]) {
+    map.set(String(option.value), option);
+  }
+  return [...map.values()];
+});
+
+const same = (a: SelectValue, b: SelectValue): boolean => String(a) === String(b);
+
+const labelOf = (value: SelectValue): string =>
+  allOptions.value.find((option) => same(option.value, value))?.label ??
+  labelCache.value[String(value)] ??
+  String(value);
+
+const selectedOptions = computed(() =>
+  values.value.map((value) => ({ value, label: labelOf(value) })),
+);
+
+const isFiltering = computed(() => props.filterable && open.value);
+const inputValue = computed(() => {
+  if (isFiltering.value) return query.value;
+  if (props.multiple) return '';
+  return selectedOptions.value[0]?.label ?? '';
+});
+
+const visibleOptions = computed<SelectOption[]>(() => {
+  if (!props.filterable || props.remote) return sourceOptions.value;
+  const keyword = query.value.trim();
+  if (!keyword) return sourceOptions.value;
+  if (props.filterMethod) {
+    return sourceOptions.value.filter((option) => props.filterMethod?.(keyword, option));
+  }
+  const lower = keyword.toLowerCase();
+  return sourceOptions.value.filter((option) => option.label.toLowerCase().includes(lower));
+});
+
+const isSelected = (option: SelectOption): boolean =>
+  values.value.some((value) => same(value, option.value));
+
+const limitReached = computed(
+  () => props.multiple && props.multipleLimit > 0 && values.value.length >= props.multipleLimit,
+);
+
+const optionDisabled = (option: SelectOption): boolean =>
+  Boolean(option.disabled) || (limitReached.value && !isSelected(option));
+
+const tagsExpanded = ref(false);
+const shownTags = computed(() => {
+  if (!props.multiple || !props.collapseTags || tagsExpanded.value) return selectedOptions.value;
+  return selectedOptions.value.slice(0, Math.max(1, props.maxCollapseTags));
+});
+const hiddenTagCount = computed(() => selectedOptions.value.length - shownTags.value.length);
+const moreText = computed(() =>
+  locale.value.common.moreItems.replace('{count}', String(hiddenTagCount.value)),
+);
+
+const showCreate = computed(() => {
+  if (!props.allowCreate || !props.filterable) return false;
+  const keyword = query.value.trim();
+  if (!keyword) return false;
+  return !visibleOptions.value.some(
+    (option) => option.label === keyword || String(option.value) === keyword,
+  );
+});
+
+const emptyMessage = computed(() => {
+  if (query.value.trim()) {
+    return props.noMatchText || props.emptyText || locale.value.common.empty;
+  }
+  return props.noDataText || props.emptyText || locale.value.common.empty;
+});
+
+const optionGroups = computed(() => {
+  const groups: { label: string; items: { option: SelectOption; index: number }[] }[] = [];
+  visibleOptions.value.forEach((option, index) => {
+    const label = option.group ?? '';
+    let group = groups.find((entry) => entry.label === label);
+    if (!group) {
+      group = { label, items: [] };
+      groups.push(group);
+    }
+    group.items.push({ option, index });
+  });
+  return groups;
+});
+
+const updatePlacement = (): void => {
+  if (!props.adaptive) {
+    placement.value = props.placement;
+    return;
+  }
+  const el = rootEl.value;
+  if (!el) return;
+  const rect = el.getBoundingClientRect();
+  const needed = Math.min(Math.max(visibleOptions.value.length, 1) * 37 + 8, 240);
+  const below = window.innerHeight - rect.bottom;
+  const above = rect.top;
+  placement.value = below >= needed || below >= above ? 'bottom' : 'top';
+};
+
+watch([() => props.placement, () => props.adaptive], updatePlacement);
+watch([visibleOptions, isLoading], () => {
+  if (open.value) updatePlacement();
+});
+if (typeof window !== 'undefined') {
+  window.addEventListener('resize', updatePlacement);
+  window.addEventListener('scroll', updatePlacement, true);
+}
+
+const activeId = computed(() =>
+  open.value && activeIndex.value >= 0 ? `${listId}-${activeIndex.value}` : undefined,
+);
+
+const emitValue = (value: SelectValue | SelectValue[]): void => {
+  emit('update:modelValue', value);
+  emit('change', value);
+};
+
+const clearSearchTimer = (): void => {
+  if (searchTimer) clearTimeout(searchTimer);
+  searchTimer = undefined;
+};
+
+const runRemote = async (keyword: string): Promise<void> => {
+  const id = ++requestId;
+  remoteLoading.value = true;
+  try {
+    const list = (await props.remoteMethod?.(keyword)) ?? [];
+    if (id !== requestId) return;
+    remoteOptions.value = list;
+    for (const option of list) labelCache.value[String(option.value)] = option.label;
+  } finally {
+    if (id === requestId) remoteLoading.value = false;
+  }
+};
+
+const openList = (resetQuery = true): void => {
+  if (props.disabled) return;
+  if (!open.value) {
+    open.value = true;
+    openVersion.value += 1;
+    activeIndex.value = props.defaultFirstOption
+      ? visibleOptions.value.findIndex((option) => !optionDisabled(option))
+      : -1;
+    if (resetQuery) query.value = '';
+    if (props.remote && remoteOptions.value.length === 0) void runRemote(query.value);
+  }
+  void nextTick(() => {
+    updatePlacement();
+    (inputEl.value ?? rootEl.value)?.focus();
+  });
+};
+
+const close = (): void => {
+  open.value = false;
+  query.value = '';
+  activeIndex.value = -1;
+  clearSearchTimer();
+};
+
+const toggle = (): void => {
+  if (props.disabled) return;
+  if (open.value) close();
+  else openList();
+};
+
+const pick = (option: SelectOption): void => {
+  if (optionDisabled(option)) return;
+  labelCache.value[String(option.value)] = option.label;
+  if (props.multiple) {
+    const exists = values.value.some((value) => same(value, option.value));
+    const next = exists
+      ? values.value.filter((value) => !same(value, option.value))
+      : [...values.value, option.value];
+    emitValue(next);
+    query.value = '';
+    activeIndex.value = -1;
+    void nextTick(() => (inputEl.value ?? rootEl.value)?.focus());
+    return;
+  }
+  emitValue(option.value);
+  close();
+};
+
+const remove = (value: SelectValue): void => {
+  emit('removeTag', value);
+  emitValue(values.value.filter((item) => !same(item, value)));
+};
+
+const clear = (): void => {
+  if (props.disabled) return;
+  emitValue(props.multiple ? [] : '');
+  emit('clear');
+  close();
+};
+
+const create = (): void => {
+  const label = query.value.trim();
+  if (!label) return;
+  labelCache.value[label] = label;
+  if (props.multiple) {
+    emitValue([...values.value, label]);
+    query.value = '';
+    activeIndex.value = -1;
+    return;
+  }
+  emitValue(label);
+  close();
+};
+
+const move = (delta: number): void => {
+  if (!open.value) {
+    openList();
+    return;
+  }
+  const enabled = visibleOptions.value
+    .map((option, index) => (option.disabled ? -1 : index))
+    .filter((index) => index >= 0);
+  if (!enabled.length) return;
+  const current = enabled.indexOf(activeIndex.value);
+  const base = current === -1 ? (delta > 0 ? -1 : 0) : current;
+  const next = enabled[(base + delta + enabled.length) % enabled.length];
+  if (next !== undefined) activeIndex.value = next;
+};
+
+const handleEnter = (event: KeyboardEvent): void => {
+  if (!open.value) {
+    event.preventDefault();
+    openList();
+    return;
+  }
+  const option = visibleOptions.value[activeIndex.value];
+  if (!option) return;
+  event.preventDefault();
+  pick(option);
+};
+
+const handleEscape = (event: KeyboardEvent): void => {
+  if (!open.value) return;
+  event.preventDefault();
+  close();
+};
+
+const handleBackspace = (event: KeyboardEvent): void => {
+  if (!props.multiple || !props.filterable || query.value) return;
+  const last = values.value[values.value.length - 1];
+  if (last === undefined) return;
+  event.preventDefault();
+  remove(last);
+};
+
+const onKeydown = (event: KeyboardEvent): void => {
+  switch (event.key) {
+    case 'ArrowDown':
+      event.preventDefault();
+      move(1);
+      break;
+    case 'ArrowUp':
+      event.preventDefault();
+      move(-1);
+      break;
+    case 'Enter':
+      handleEnter(event);
+      break;
+    case 'Escape':
+      handleEscape(event);
+      break;
+    case 'Tab':
+      if (open.value) close();
+      break;
+    case 'Backspace':
+      handleBackspace(event);
+      break;
+    default:
+      break;
+  }
+};
+
+const onInput = (event: Event): void => {
+  if (!props.filterable) return;
+  const value = (event.target as HTMLInputElement).value;
+  openList(false);
+  query.value = value;
+  activeIndex.value = -1;
+  emit('search', value);
+  if (props.remote) {
+    clearSearchTimer();
+    searchTimer = setTimeout(() => void runRemote(value), props.debounce);
+  }
+};
+
+const onRootClick = (event: MouseEvent): void => {
+  if (props.disabled) return;
+  const target = event.target as HTMLElement | null;
+  if (target?.closest('.u-select__tag-close, .u-select__suffix')) return;
+  if (props.filterable) {
+    openList(false);
+    return;
+  }
+  toggle();
+};
+
+watch(open, (value) => {
+  emit('visibleChange', value);
+  if (value) void nextTick(updatePlacement);
+  if (!value) {
+    query.value = '';
+    activeIndex.value = -1;
+    tagsExpanded.value = false;
+  }
+});
+
+watch(
+  [allOptions, () => props.modelValue],
+  () => {
+    for (const value of values.value) {
+      const option = allOptions.value.find((item) => same(item.value, value));
+      if (option) labelCache.value[String(value)] = option.label;
+    }
+  },
+  { immediate: true, deep: true },
+);
+
+watch(activeIndex, async (index) => {
+  if (index < 0) return;
+  await nextTick();
+  document.getElementById(`${listId}-${index}`)?.scrollIntoView({ block: 'nearest' });
+});
+
+onBeforeUnmount(() => {
+  clearSearchTimer();
+  if (typeof window !== 'undefined') {
+    window.removeEventListener('resize', updatePlacement);
+    window.removeEventListener('scroll', updatePlacement, true);
+  }
+});
+
+const focus = (): void => {
+  (inputEl.value ?? rootEl.value)?.focus();
+};
+
+defineExpose({
+  get root(): HTMLElement | null {
+    return rootEl.value;
+  },
+  get subComponents() {
+    return { dropdown: dropdownRef.value };
+  },
+  focus,
+  open: openList,
+  close,
+  clear,
 });
 </script>
 
 <template>
-  <div
-    class="u-select"
-    :class="[`u-select--${size}`, { 'is-disabled': disabled, 'is-invalid': invalid }]"
-  >
-    <select
-      :id="id"
-      v-model="model"
-      class="u-select__control"
-      :name="name"
-      :disabled="disabled"
+  <UDropdown ref="dropdownRef" v-bind="dropdownProps" v-on="dropdownEvents">
+    <div
+      ref="rootEl"
+      class="u-select"
+      :class="[
+        `u-select--${size}`,
+        {
+          'is-disabled': disabled,
+          'is-invalid': invalid,
+          'is-multiple': multiple,
+          'is-open': open,
+          'is-filterable': filterable,
+        },
+      ]"
+      :tabindex="disabled ? undefined : 0"
       v-bind="invalid ? { 'aria-invalid': 'true' } : {}"
-      @change="emit('change', ($event.target as HTMLSelectElement).value)"
+      @click="onRootClick"
+      @keydown="onKeydown"
     >
-      <option v-if="placeholder" value="" disabled>{{ placeholder }}</option>
-      <option
-        v-for="option in options"
-        :key="option.value"
-        :value="option.value"
-        :disabled="option.disabled"
+      <span v-if="slots.prefix" class="u-select__prefix"><slot name="prefix" /></span>
+
+      <span v-if="multiple" class="u-select__values">
+        <span v-for="item in shownTags" :key="String(item.value)" class="u-select__tag">
+          {{ item.label }}
+          <button
+            v-if="!disabled"
+            type="button"
+            class="u-select__tag-close"
+            :aria-label="locale.common.remove"
+            @click.stop="remove(item.value)"
+          >
+            ×
+          </button>
+        </span>
+        <span
+          v-if="hiddenTagCount > 0"
+          class="u-select__tag u-select__tag--more"
+          role="button"
+          tabindex="0"
+          :title="moreText"
+          @click.stop="tagsExpanded = true"
+        >
+          {{ moreText }}
+        </span>
+        <input
+          v-if="filterable"
+          :id="id"
+          ref="inputEl"
+          class="u-select__control u-select__control--filter"
+          role="combobox"
+          :aria-expanded="open"
+          :aria-controls="listId"
+          :aria-activedescendant="activeId"
+          aria-autocomplete="list"
+          :value="inputValue"
+          :placeholder="values.length ? '' : placeholder"
+          :disabled="disabled"
+          @input="onInput"
+        />
+        <span v-else-if="!selectedOptions.length" class="u-select__placeholder">
+          {{ placeholder }}
+        </span>
+      </span>
+
+      <input
+        v-else
+        :id="id"
+        ref="inputEl"
+        class="u-select__control"
+        role="combobox"
+        :aria-expanded="open"
+        :aria-controls="listId"
+        :aria-activedescendant="activeId"
+        :aria-autocomplete="filterable ? 'list' : undefined"
+        :value="inputValue"
+        :readonly="!filterable"
+        :placeholder="selectedOptions.length ? '' : placeholder"
+        :disabled="disabled"
+        @input="onInput"
+      />
+
+      <span v-if="slots.suffix" class="u-select__suffix"><slot name="suffix" /></span>
+      <button
+        v-if="clearable && values.length && !disabled"
+        type="button"
+        class="u-select__clear"
+        :aria-label="locale.common.clear"
+        @click.stop="clear"
       >
-        {{ option.label }}
-      </option>
-    </select>
-    <span class="u-select__arrow" aria-hidden="true" />
-  </div>
+        ×
+      </button>
+      <span class="u-select__arrow" aria-hidden="true" />
+
+      <template v-if="name">
+        <template v-if="multiple">
+          <input
+            v-for="value in values"
+            :key="String(value)"
+            type="hidden"
+            :name="name"
+            :value="value"
+          />
+        </template>
+        <input v-else type="hidden" :name="name" :value="modelValue ?? ''" />
+      </template>
+    </div>
+
+    <template #content>
+      <div v-if="isLoading" class="u-select__status">
+        {{ loadingText || locale.common.loading }}
+      </div>
+      <template v-else>
+        <div
+          v-for="group in optionGroups"
+          :key="group.label || 'default'"
+          class="u-select__group"
+          :role="group.label ? 'group' : undefined"
+          :aria-label="group.label || undefined"
+        >
+          <div v-if="group.label" class="u-select__group-label">{{ group.label }}</div>
+          <button
+            v-for="entry in group.items"
+            :id="`${listId}-${entry.index}`"
+            :key="String(entry.option.value)"
+            type="button"
+            class="u-select__option"
+            :class="{
+              'is-active': entry.index === activeIndex,
+              'is-selected': isSelected(entry.option),
+              'is-disabled': optionDisabled(entry.option),
+            }"
+            role="option"
+            :aria-selected="isSelected(entry.option)"
+            :disabled="optionDisabled(entry.option)"
+            @click="pick(entry.option)"
+            @mouseenter="activeIndex = entry.index"
+          >
+            <slot name="option" :option="entry.option" :selected="isSelected(entry.option)">
+              <span class="u-select__option-label">{{ entry.option.label }}</span>
+            </slot>
+            <span v-if="isSelected(entry.option)" class="u-select__check" aria-hidden="true"
+              >✓</span
+            >
+          </button>
+        </div>
+        <button
+          v-if="showCreate"
+          type="button"
+          class="u-select__option u-select__option--create"
+          @click="create"
+        >
+          {{ locale.common.create }} “{{ query.trim() }}”
+        </button>
+        <div v-if="!visibleOptions.length && !showCreate" class="u-select__status">
+          {{ emptyMessage }}
+        </div>
+      </template>
+    </template>
+  </UDropdown>
 </template>
 
 <style scoped>
 .u-select {
-  position: relative;
-  display: inline-flex;
+  display: flex;
   align-items: center;
+  gap: var(--uilo-space-2);
   width: 100%;
+  padding: 0 var(--uilo-space-3);
   border: 1px solid var(--uilo-color-border-input);
   border-radius: var(--uilo-radius-md);
   background: var(--uilo-color-bg-surface);
   color: var(--uilo-color-text-primary);
 }
 
-.u-select:focus-within {
+.u-select:focus-within,
+.u-select:focus-visible {
   border-color: var(--uilo-color-action-primary);
   outline: var(--uilo-focus-ring-width) solid var(--uilo-color-focus-ring);
   outline-offset: 1px;
@@ -73,48 +642,220 @@ const model = computed({
 .u-select.is-disabled {
   background: var(--uilo-color-bg-subtle);
   color: var(--uilo-color-text-muted);
+  cursor: not-allowed;
 }
 
 .u-select--sm {
-  height: var(--uilo-control-height-sm);
+  min-height: var(--uilo-control-height-sm);
+  padding: 0 var(--uilo-space-2);
   font-size: var(--uilo-font-size-12);
 }
 
 .u-select--md {
-  height: var(--uilo-control-height-md);
+  min-height: var(--uilo-control-height-md);
   font-size: var(--uilo-font-size-13);
 }
 
 .u-select--lg {
-  height: var(--uilo-control-height-lg);
+  min-height: var(--uilo-control-height-lg);
+  padding: 0 var(--uilo-space-4);
   font-size: var(--uilo-font-size-14);
 }
 
 .u-select__control {
-  width: 100%;
+  flex: 1;
+  min-width: 0;
   height: 100%;
-  padding: 0 calc(var(--uilo-space-6) + var(--uilo-space-2)) 0 var(--uilo-space-3);
+  padding: 0;
   border: 0;
   outline: 0;
   background: transparent;
   color: inherit;
   font: inherit;
-  appearance: none;
   cursor: pointer;
+}
+
+.u-select__control::placeholder {
+  color: var(--uilo-color-text-muted);
+}
+
+.u-select.is-filterable .u-select__control {
+  cursor: text;
 }
 
 .u-select.is-disabled .u-select__control {
   cursor: not-allowed;
 }
 
+.u-select__values {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--uilo-space-1);
+  min-width: 0;
+}
+
+.u-select__control--filter {
+  flex: 1;
+  min-width: var(--uilo-space-10);
+}
+
+.u-select__tag {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--uilo-space-1);
+  padding: var(--uilo-space-1) var(--uilo-space-2);
+  border-radius: var(--uilo-radius-sm);
+  background: var(--uilo-color-bg-accent);
+  color: var(--uilo-color-text-primary);
+  font-size: var(--uilo-font-size-12);
+  line-height: var(--uilo-line-height-tight);
+}
+
+.u-select__tag-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--uilo-space-4);
+  height: var(--uilo-space-4);
+  padding: 0;
+  border: 0;
+  border-radius: var(--uilo-radius-full);
+  background: transparent;
+  color: var(--uilo-color-text-muted);
+  cursor: pointer;
+  font-size: var(--uilo-font-size-12);
+  line-height: var(--uilo-line-height-none);
+}
+
+.u-select__tag-close:hover {
+  background: var(--uilo-color-bg-subtle);
+  color: var(--uilo-color-text-primary);
+}
+
+.u-select__placeholder {
+  color: var(--uilo-color-text-muted);
+}
+
+.u-select__prefix,
+.u-select__suffix {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  color: var(--uilo-color-text-muted);
+}
+
 .u-select__arrow {
-  position: absolute;
-  right: var(--uilo-space-3);
+  flex-shrink: 0;
   width: 8px;
   height: 8px;
   border-right: 1.5px solid var(--uilo-color-text-muted);
   border-bottom: 1.5px solid var(--uilo-color-text-muted);
   transform: translateY(-2px) rotate(45deg);
   pointer-events: none;
+  transition: transform var(--uilo-duration-fast) var(--uilo-ease-out);
+}
+
+.u-select.is-open .u-select__arrow {
+  transform: translateY(1px) rotate(225deg);
+}
+
+:global(.u-select__panel) {
+  max-height: calc(var(--uilo-space-10) * 6);
+  overflow: auto;
+}
+
+.u-select__group {
+  display: flex;
+  flex-direction: column;
+}
+
+.u-select__group-label {
+  padding: var(--uilo-space-1) var(--uilo-space-3);
+  color: var(--uilo-color-text-muted);
+  font-size: var(--uilo-font-size-12);
+}
+
+.u-select__option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--uilo-space-2);
+  padding: var(--uilo-space-2) var(--uilo-space-3);
+  border: 0;
+  border-radius: var(--uilo-radius-sm);
+  background: transparent;
+  color: var(--uilo-color-text-primary);
+  cursor: pointer;
+  font-family: var(--uilo-font-sans);
+  font-size: var(--uilo-font-size-13);
+  text-align: left;
+}
+
+.u-select__option.is-active {
+  background: var(--uilo-color-bg-accent);
+}
+
+.u-select__option.is-selected {
+  color: var(--uilo-color-action-primary);
+}
+
+.u-select__option.is-disabled {
+  color: var(--uilo-color-text-disabled);
+  cursor: not-allowed;
+}
+
+.u-select__check {
+  flex-shrink: 0;
+  color: var(--uilo-color-action-primary);
+  font-size: var(--uilo-font-size-12);
+}
+
+.u-select__status {
+  padding: var(--uilo-space-3);
+  color: var(--uilo-color-text-muted);
+  font-size: var(--uilo-font-size-12);
+  text-align: center;
+}
+
+.u-select__clear {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--uilo-space-4);
+  height: var(--uilo-space-4);
+  padding: 0;
+  border: 0;
+  border-radius: var(--uilo-radius-full);
+  background: transparent;
+  color: var(--uilo-color-text-muted);
+  cursor: pointer;
+  font-size: var(--uilo-font-size-12);
+  line-height: var(--uilo-line-height-none);
+}
+
+.u-select__clear:hover {
+  background: var(--uilo-color-bg-subtle);
+  color: var(--uilo-color-text-primary);
+}
+
+.u-select__tag--more {
+  color: var(--uilo-color-action-primary);
+  cursor: pointer;
+}
+
+.u-select__option-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.u-select__option--create {
+  color: var(--uilo-color-action-primary);
 }
 </style>
