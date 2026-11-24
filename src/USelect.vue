@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { useComponentSize, useUiloLocale } from '@uilo/kit-config';
 import { UDropdown, type DropdownExpose, type DropdownProps } from '@uilo/kit-dropdown';
+import { mergeSubEvents, mergeSubProps } from '@uilo/kit-sub-components';
 import { useId } from '@uilo/kit-use-id';
 import { computed, nextTick, onBeforeUnmount, ref, useSlots, watch } from 'vue';
 
-import { mergeSubEvents, mergeSubProps } from './sub-components';
+import { internals } from './internals';
 
 import type { Emits, Props, SelectOption, SelectValue } from './select.types';
 
@@ -61,16 +62,7 @@ const dropdownProps = computed<Partial<DropdownProps>>(() => {
     panelId: listId,
     placement: placement.value === 'top' ? 'top-start' : 'bottom-start',
   };
-  const merged = mergeSubProps(rest, own, [
-    'open',
-    'manual',
-    'block',
-    'matchWidth',
-    'contentRole',
-    'ariaMultiselectable',
-    'panelId',
-    'placement',
-  ]);
+  const merged = mergeSubProps(rest, own, internals.dropdown.protectedProps);
   return { ...merged, panelClass: ['u-select__panel', panelClass].filter(Boolean).join(' ') };
 });
 

@@ -1,5 +1,5 @@
-import type { EventHandlers } from './sub-components';
 import type { DropdownEmits, DropdownExpose, DropdownProps } from '@uilo/kit-dropdown';
+import type { EventHandlers } from '@uilo/kit-sub-components';
 
 /** 下拉选项。 */
 export interface SelectOption {
