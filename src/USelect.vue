@@ -5,8 +5,6 @@ import { mergeSubEvents, mergeSubProps } from '@uilo/kit-sub-components';
 import { useId } from '@uilo/kit-use-id';
 import { computed, nextTick, onBeforeUnmount, ref, useSlots, watch } from 'vue';
 
-import { internals } from './internals';
-
 import type { Emits, Props, SelectOption, SelectValue } from './select.types';
 
 const props = withDefaults(defineProps<Props>(), {
@@ -62,7 +60,7 @@ const dropdownProps = computed<Partial<DropdownProps>>(() => {
     panelId: listId,
     placement: placement.value === 'top' ? 'top-start' : 'bottom-start',
   };
-  const merged = mergeSubProps(rest, own, internals.dropdown.protectedProps);
+  const merged = mergeSubProps(rest, own);
   return { ...merged, panelClass: ['u-select__panel', panelClass].filter(Boolean).join(' ') };
 });
 
