@@ -1,6 +1,8 @@
 # USelect Select
 
-> Auto-generated. Edit TSDoc in `src/*.types.ts` or `src/meta.ts`, then run `pnpm docs:gen`.
+[简体中文](https://github.com/UiloOrg/kit-select/blob/main/README.md) | English
+
+> Auto-generated. Edit TSDoc in `src/*.types.ts` (or the component `<script>` block) or `src/meta.ts`, then run `pnpm docs:gen`.
 
 Native select wrapper with placeholder, disabled options and sizes.
 
@@ -93,47 +95,58 @@ const options = [
 
 ### Props
 
-| Prop                  | Type                                               | Default        | Description                                  |
-| --------------------- | -------------------------------------------------- | -------------- | -------------------------------------------- |
-| `modelValue?`         | `SelectValue                                       | SelectValue[]` | `''`                                         | Bound value. |
-| `options`             | `SelectOption[]`                                   | `—`            | Option list.                                 |
-| `size?`               | `'sm'                                              | 'md'           | 'lg'`                                        | `'md'`       | Control height. |
-| `placeholder?`        | `string`                                           | `—`            | Placeholder option shown for an empty value. |
-| `disabled?`           | `boolean`                                          | `false`        | Whether interaction is disabled.             |
-| `invalid?`            | `boolean`                                          | `false`        | Invalid state.                               |
-| `multiple?`           | `boolean`                                          | `false`        | —                                            |
-| `filterable?`         | `boolean`                                          | `false`        | —                                            |
-| `remote?`             | `boolean`                                          | `false`        | —                                            |
-| `remoteMethod?`       | `(query: string) => Promise<SelectOption[]>`       | `—`            | —                                            |
-| `debounce?`           | `number`                                           | `300`          | —                                            |
-| `emptyText?`          | `string`                                           | `—`            | —                                            |
-| `loadingText?`        | `string`                                           | `—`            | —                                            |
-| `id?`                 | `string`                                           | `—`            | Native id.                                   |
-| `name?`               | `string`                                           | `—`            | Native name.                                 |
-| `clearable?`          | `boolean`                                          | `false`        | —                                            |
-| `multipleLimit?`      | `number`                                           | `0`            | —                                            |
-| `collapseTags?`       | `boolean`                                          | `false`        | —                                            |
-| `maxCollapseTags?`    | `number`                                           | `1`            | —                                            |
-| `filterMethod?`       | `(query: string, option: SelectOption) => boolean` | `—`            | —                                            |
-| `loading?`            | `boolean`                                          | `false`        | —                                            |
-| `noDataText?`         | `string`                                           | `—`            | —                                            |
-| `noMatchText?`        | `string`                                           | `—`            | —                                            |
-| `allowCreate?`        | `boolean`                                          | `false`        | —                                            |
-| `defaultFirstOption?` | `boolean`                                          | `false`        | —                                            |
-| `placement?`          | `'bottom'                                          | 'top'`         | `'bottom'`                                   | —            |
-| `adaptive?`           | `boolean`                                          | `true`         | —                                            |
-| `subComponents?`      | `SubComponents`                                    | `—`            | —                                            |
+| Prop                  | Type                                               | Default    | Description                                  |
+| --------------------- | -------------------------------------------------- | ---------- | -------------------------------------------- |
+| `modelValue?`         | `SelectValue \| SelectValue[]`                     | `''`       | Bound value.                                 |
+| `options`             | `SelectOption[]`                                   | `—`        | Option list.                                 |
+| `size?`               | `'sm' \| 'md' \| 'lg'`                             | `'md'`     | Control height.                              |
+| `placeholder?`        | `string`                                           | `—`        | Placeholder option shown for an empty value. |
+| `disabled?`           | `boolean`                                          | `false`    | Whether interaction is disabled.             |
+| `invalid?`            | `boolean`                                          | `false`    | Invalid state.                               |
+| `multiple?`           | `boolean`                                          | `false`    | —                                            |
+| `filterable?`         | `boolean`                                          | `false`    | —                                            |
+| `remote?`             | `boolean`                                          | `false`    | —                                            |
+| `remoteMethod?`       | `(query: string) => Promise<SelectOption[]>`       | `—`        | —                                            |
+| `debounce?`           | `number`                                           | `300`      | —                                            |
+| `emptyText?`          | `string`                                           | `—`        | —                                            |
+| `loadingText?`        | `string`                                           | `—`        | —                                            |
+| `id?`                 | `string`                                           | `—`        | Native id.                                   |
+| `name?`               | `string`                                           | `—`        | Native name.                                 |
+| `clearable?`          | `boolean`                                          | `false`    | —                                            |
+| `multipleLimit?`      | `number`                                           | `0`        | —                                            |
+| `collapseTags?`       | `boolean`                                          | `false`    | —                                            |
+| `maxCollapseTags?`    | `number`                                           | `1`        | —                                            |
+| `filterMethod?`       | `(query: string, option: SelectOption) => boolean` | `—`        | —                                            |
+| `loading?`            | `boolean`                                          | `false`    | —                                            |
+| `noDataText?`         | `string`                                           | `—`        | —                                            |
+| `noMatchText?`        | `string`                                           | `—`        | —                                            |
+| `allowCreate?`        | `boolean`                                          | `false`    | —                                            |
+| `defaultFirstOption?` | `boolean`                                          | `false`    | —                                            |
+| `placement?`          | `'bottom' \| 'top'`                                | `'bottom'` | —                                            |
+| `adaptive?`           | `boolean`                                          | `true`     | —                                            |
+| `subComponents?`      | `SubComponents`                                    | `—`        | Subcomponent configuration.                  |
 
 ### Events
 
-| Event               | Payload                | Description     |
-| ------------------- | ---------------------- | --------------- |
-| `update:modelValue` | `[value: SelectValue   | SelectValue[]]` | Emitted when the selected value changes. |
-| `change`            | `[value: SelectValue   | SelectValue[]]` | Native change event.                     |
-| `search`            | `[query: string]`      | —               |
-| `clear`             | `[]`                   | —               |
-| `removeTag`         | `[value: SelectValue]` | —               |
-| `visibleChange`     | `[visible: boolean]`   | —               |
+| Event               | Payload                                 | Description                              |
+| ------------------- | --------------------------------------- | ---------------------------------------- |
+| `update:modelValue` | `[value: SelectValue \| SelectValue[]]` | Emitted when the selected value changes. |
+| `change`            | `[value: SelectValue \| SelectValue[]]` | Native change event.                     |
+| `search`            | `[query: string]`                       | —                                        |
+| `clear`             | `[]`                                    | —                                        |
+| `removeTag`         | `[value: SelectValue]`                  | —                                        |
+| `visibleChange`     | `[visible: boolean]`                    | —                                        |
+
+### Exposed API
+
+| Method          | Type                                   | Description |
+| --------------- | -------------------------------------- | ----------- |
+| `root`          | `HTMLElement \| null`                  | —           |
+| `subComponents` | `{ dropdown: DropdownExpose \| null }` | —           |
+| `focus`         | `() => void`                           | —           |
+| `open`          | `() => void`                           | —           |
+| `close`         | `() => void`                           | —           |
+| `clear`         | `() => void`                           | —           |
 
 ### Slots
 
@@ -157,12 +170,12 @@ string | number;
 
 下拉选项。
 
-| Field       | Type      | Default | Description                            |
-| ----------- | --------- | ------- | -------------------------------------- |
-| `label`     | `string`  | `—`     | 显示文本。                             |
-| `value`     | `string   | number` | `—`                                    | 选项值。 |
-| `disabled?` | `boolean` | `—`     | 是否禁用。                             |
-| `group?`    | `string`  | `—`     | 分组标题；相同分组标题的选项连续渲染。 |
+| Field       | Type               | Default | Description                            |
+| ----------- | ------------------ | ------- | -------------------------------------- |
+| `label`     | `string`           | `—`     | 显示文本。                             |
+| `value`     | `string \| number` | `—`     | 选项值。                               |
+| `disabled?` | `boolean`          | `—`     | 是否禁用。                             |
+| `group?`    | `string`           | `—`     | 分组标题；相同分组标题的选项连续渲染。 |
 
 #### `SubComponents`
 
@@ -180,13 +193,3 @@ string | number;
 | --------- | ------------------------------ | ------- | ---------------- |
 | `props?`  | `Partial<DropdownProps>`       | `—`     | 下拉菜单 props。 |
 | `events?` | `EventHandlers<DropdownEmits>` | `—`     | 下拉菜单事件。   |
-
-#### `EventHandlers`
-
-内部组件事件处理器映射。
-
-```ts
-{
-  [K in keyof E]?: (...args: E[K] extends unknown[] ? E[K] : never) => void;
-}
-```
