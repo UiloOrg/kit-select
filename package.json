@@ -1,6 +1,6 @@
 {
   "name": "@uilo/kit-select",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Uilo base-vue USelect 组件",
   "type": "module",
   "main": "./dist/index.js",
@@ -42,7 +42,7 @@
     "@uilo/cli-config": "^0.1.1",
     "@uilo/cli-docs": "^0.2.0",
     "@uilo/cli-rules": "^0.1.0",
-    "@uilo/kit-button": "^0.1.1",
+    "@uilo/kit-button": "^0.2.0",
     "@uilo/lint-config": "^0.1.1",
     "@uilo/test-utils": "^0.1.0",
     "@vitejs/plugin-vue": "^5.2.1",
@@ -59,7 +59,7 @@
     "vitest": "^2.1.8",
     "vue": "3.5.13",
     "vue-tsc": "^2.2.0",
-    "@uilo/kit-form-field": "^0.1.0",
+    "@uilo/kit-form-field": "^0.2.0",
     "@vitest/browser": "2.1.9",
     "playwright": "^1.65.1"
   },
@@ -73,7 +73,7 @@
   "prettier": "@uilo/lint-config/prettier",
   "dependencies": {
     "@uilo/kit-config": "^0.1.1",
-    "@uilo/kit-dropdown": "^0.1.1",
+    "@uilo/kit-dropdown": "^0.2.0",
     "@uilo/kit-overlay": "^0.1.1",
     "@uilo/kit-style": "^0.1.0",
     "@uilo/kit-sub-components": "^0.1.0",
@@ -98,6 +98,8 @@
       "CollapseDemo",
       "PlacementDemo",
       "InnerDemo"
-    ]
+    ],
+    "name": "USelect",
+    "since": "0.1.0"
   }
 }

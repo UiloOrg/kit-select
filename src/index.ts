@@ -5,5 +5,5 @@ export type {
   SelectDropdownPart,
   SubComponents as SelectSubComponents,
   Props as SelectProps,
-} from './select.types';
-export type { SelectOption } from './select.types';
+} from './USelect.vue';
+export type { SelectOption } from './USelect.vue';
