@@ -1,22 +1,22 @@
-# USelect 选择器
+# USelect Select
 
-简体中文 | [English](https://github.com/UiloOrg/kit-select/blob/main/README.en.md)
+English | [简体中文](https://github.com/UiloOrg/kit-select/blob/main/README.zh-CN.md)
 
-> 自动生成，请修改 `src/*.types.ts`（或组件 `<script>` 块）的 TSDoc 或 `src/meta.ts` 后运行 `pnpm docs:gen`。
+> Auto-generated. Edit TSDoc in `src/*.types.ts` (or the component `<script>` block) or `src/meta.ts`, then run `pnpm docs:gen`.
 
-自定义下拉选择器，支持本地筛选、远程搜索、占位与尺寸。
+Native select wrapper with placeholder, disabled options and sizes.
 
-- 分类：表单
-- 起始版本：0.1.0
-- 仓库：[UiloOrg/kit-select](https://github.com/UiloOrg/kit-select)
+- Category：Form
+- Since：0.1.0
+- Repository：[UiloOrg/kit-select](https://github.com/UiloOrg/kit-select)
 
-## 安装
+## Install
 
 ```bash
 pnpm add @uilo/kit-select
 ```
 
-## 使用
+## Usage
 
 ```vue
 <script setup lang="ts">
@@ -27,30 +27,30 @@ import { USelect } from '@uilo/kit-select';
 
 const locale = ref('zh-CN');
 const options = [
-  { label: '中文', value: 'zh-CN' },
+  { label: 'Chinese', value: 'zh-CN' },
   { label: 'English', value: 'en-US' },
-  { label: '日本語（暂不可用）', value: 'ja-JP', disabled: true },
+  { label: 'Japanese (unavailable)', value: 'ja-JP', disabled: true },
 ];
 </script>
 
 <template>
   <div class="demo">
     <section class="demo-item">
-      <h3 class="demo-item__title">配合表单字段</h3>
-      <UFormField label="界面语言" html-for="locale">
+      <h3 class="demo-item__title">With form field</h3>
+      <UFormField label="Interface language" html-for="locale">
         <USelect id="locale" v-model="locale" :options="options" />
       </UFormField>
     </section>
     <section class="demo-item">
-      <h3 class="demo-item__title">占位提示</h3>
-      <USelect :options="options" placeholder="请选择语言" />
+      <h3 class="demo-item__title">Placeholder</h3>
+      <USelect :options="options" placeholder="Select a language" />
     </section>
     <section class="demo-item">
-      <h3 class="demo-item__title">禁用状态</h3>
+      <h3 class="demo-item__title">Disabled</h3>
       <USelect :options="options" size="sm" disabled model-value="zh-CN" />
     </section>
     <section class="demo-item">
-      <h3 class="demo-item__title">错误状态</h3>
+      <h3 class="demo-item__title">Invalid</h3>
       <USelect :options="options" invalid model-value="en-US" />
     </section>
   </div>
@@ -80,83 +80,83 @@ const options = [
 </style>
 ```
 
-## 示例
+## Examples
 
-- `BasicDemo.vue`：基础用法
-- `FeaturesDemo.vue`：前缀与后缀
-- `FilterDemo.vue`：本地筛选
-- `MultipleDemo.vue`：多选
-- `RemoteDemo.vue`：远程搜索
-- `CollapseDemo.vue`：折叠标签
-- `PlacementDemo.vue`：固定方向
-- `InnerDemo.vue`：内部下拉配置
+- `BasicDemo.en-US.vue`: Basic usage
+- `FeaturesDemo.en-US.vue`: Prefix and suffix
+- `FilterDemo.en-US.vue`: Local filter
+- `MultipleDemo.en-US.vue`: Multiple
+- `RemoteDemo.en-US.vue`: Remote search
+- `CollapseDemo.en-US.vue`: Collapsed tags
+- `PlacementDemo.en-US.vue`: Fixed placement
+- `InnerDemo.en-US.vue`: Inner dropdown
 
 ## API
 
-### 属性
+### Props
 
-| 属性                  | 类型                                               | 默认值     | 说明                                              |
-| --------------------- | -------------------------------------------------- | ---------- | ------------------------------------------------- |
-| `modelValue?`         | `SelectValue \| SelectValue[]`                     | `''`       | 双向绑定值；多选时为数组。                        |
-| `options`             | `SelectOption[]`                                   | `—`        | 选项列表。                                        |
-| `size?`               | `'sm' \| 'md' \| 'lg'`                             | `'md'`     | 控件高度。                                        |
-| `placeholder?`        | `string`                                           | `—`        | 空值时的占位项。                                  |
-| `disabled?`           | `boolean`                                          | `false`    | 是否禁用。                                        |
-| `invalid?`            | `boolean`                                          | `false`    | 错误态。                                          |
-| `multiple?`           | `boolean`                                          | `false`    | 是否多选。                                        |
-| `filterable?`         | `boolean`                                          | `false`    | 是否可输入关键词筛选。                            |
-| `remote?`             | `boolean`                                          | `false`    | 是否远程搜索（配合 `remoteMethod`）。             |
-| `remoteMethod?`       | `(query: string) => Promise<SelectOption[]>`       | `—`        | 远程搜索方法，返回匹配的选项。                    |
-| `debounce?`           | `number`                                           | `300`      | 远程搜索防抖毫秒数。                              |
-| `emptyText?`          | `string`                                           | `—`        | 无匹配项时的文案。                                |
-| `loadingText?`        | `string`                                           | `—`        | 远程加载中的文案。                                |
-| `id?`                 | `string`                                           | `—`        | 原生 id。                                         |
-| `name?`               | `string`                                           | `—`        | 原生 name；提交时写入隐藏 input。                 |
-| `clearable?`          | `boolean`                                          | `false`    | 是否显示清除按钮。                                |
-| `multipleLimit?`      | `number`                                           | `0`        | 多选上限；0 表示不限制。                          |
-| `collapseTags?`       | `boolean`                                          | `false`    | 多选时是否折叠超出数量的标签。                    |
-| `maxCollapseTags?`    | `number`                                           | `1`        | 折叠时展示的标签数量。                            |
-| `filterMethod?`       | `(query: string, option: SelectOption) => boolean` | `—`        | 自定义本地筛选逻辑。                              |
-| `loading?`            | `boolean`                                          | `false`    | 受控加载状态（与远程加载状态合并）。              |
-| `noDataText?`         | `string`                                           | `—`        | 无选项时的文案。                                  |
-| `noMatchText?`        | `string`                                           | `—`        | 有筛选词但无匹配项时的文案。                      |
-| `allowCreate?`        | `boolean`                                          | `false`    | 是否允许创建不存在的选项（需配合 `filterable`）。 |
-| `defaultFirstOption?` | `boolean`                                          | `false`    | 打开时是否默认高亮第一项。                        |
-| `placement?`          | `'bottom' \| 'top'`                                | `'bottom'` | 面板首选展开方向。                                |
-| `adaptive?`           | `boolean`                                          | `true`     | 空间不足时是否自动翻转方向。                      |
-| `subComponents?`      | `SubComponents`                                    | `—`        | 内部组件配置。                                    |
+| Prop                  | Type                                               | Default    | Description                                  |
+| --------------------- | -------------------------------------------------- | ---------- | -------------------------------------------- |
+| `modelValue?`         | `SelectValue \| SelectValue[]`                     | `''`       | Bound value.                                 |
+| `options`             | `SelectOption[]`                                   | `—`        | Option list.                                 |
+| `size?`               | `'sm' \| 'md' \| 'lg'`                             | `'md'`     | Control height.                              |
+| `placeholder?`        | `string`                                           | `—`        | Placeholder option shown for an empty value. |
+| `disabled?`           | `boolean`                                          | `false`    | Whether interaction is disabled.             |
+| `invalid?`            | `boolean`                                          | `false`    | Invalid state.                               |
+| `multiple?`           | `boolean`                                          | `false`    | —                                            |
+| `filterable?`         | `boolean`                                          | `false`    | —                                            |
+| `remote?`             | `boolean`                                          | `false`    | —                                            |
+| `remoteMethod?`       | `(query: string) => Promise<SelectOption[]>`       | `—`        | —                                            |
+| `debounce?`           | `number`                                           | `300`      | —                                            |
+| `emptyText?`          | `string`                                           | `—`        | —                                            |
+| `loadingText?`        | `string`                                           | `—`        | —                                            |
+| `id?`                 | `string`                                           | `—`        | Native id.                                   |
+| `name?`               | `string`                                           | `—`        | Native name.                                 |
+| `clearable?`          | `boolean`                                          | `false`    | —                                            |
+| `multipleLimit?`      | `number`                                           | `0`        | —                                            |
+| `collapseTags?`       | `boolean`                                          | `false`    | —                                            |
+| `maxCollapseTags?`    | `number`                                           | `1`        | —                                            |
+| `filterMethod?`       | `(query: string, option: SelectOption) => boolean` | `—`        | —                                            |
+| `loading?`            | `boolean`                                          | `false`    | —                                            |
+| `noDataText?`         | `string`                                           | `—`        | —                                            |
+| `noMatchText?`        | `string`                                           | `—`        | —                                            |
+| `allowCreate?`        | `boolean`                                          | `false`    | —                                            |
+| `defaultFirstOption?` | `boolean`                                          | `false`    | —                                            |
+| `placement?`          | `'bottom' \| 'top'`                                | `'bottom'` | —                                            |
+| `adaptive?`           | `boolean`                                          | `true`     | —                                            |
+| `subComponents?`      | `SubComponents`                                    | `—`        | Subcomponent configuration.                  |
 
-### 事件
+### Events
 
-| 事件                | 参数                                    | 说明                          |
-| ------------------- | --------------------------------------- | ----------------------------- |
-| `update:modelValue` | `[value: SelectValue \| SelectValue[]]` | 选中值变化。                  |
-| `change`            | `[value: SelectValue \| SelectValue[]]` | 选中值变化（同原生 change）。 |
-| `search`            | `[query: string]`                       | 输入筛选关键词。              |
-| `clear`             | `[]`                                    | 点击清除。                    |
-| `removeTag`         | `[value: SelectValue]`                  | 多选移除标签。                |
-| `visibleChange`     | `[visible: boolean]`                    | 面板展开状态变化。            |
+| Event               | Payload                                 | Description                              |
+| ------------------- | --------------------------------------- | ---------------------------------------- |
+| `update:modelValue` | `[value: SelectValue \| SelectValue[]]` | Emitted when the selected value changes. |
+| `change`            | `[value: SelectValue \| SelectValue[]]` | Native change event.                     |
+| `search`            | `[query: string]`                       | —                                        |
+| `clear`             | `[]`                                    | —                                        |
+| `removeTag`         | `[value: SelectValue]`                  | —                                        |
+| `visibleChange`     | `[visible: boolean]`                    | —                                        |
 
-### 实例方法
+### Exposed API
 
-| 方法            | 类型                                   | 说明           |
-| --------------- | -------------------------------------- | -------------- |
-| `root`          | `HTMLElement \| null`                  | 根元素。       |
-| `subComponents` | `{ dropdown: DropdownExpose \| null }` | 内部组件实例。 |
-| `focus`         | `() => void`                           | 聚焦控件。     |
-| `open`          | `() => void`                           | 打开面板。     |
-| `close`         | `() => void`                           | 关闭面板。     |
-| `clear`         | `() => void`                           | 清空值。       |
+| Method          | Type                                   | Description |
+| --------------- | -------------------------------------- | ----------- |
+| `root`          | `HTMLElement \| null`                  | —           |
+| `subComponents` | `{ dropdown: DropdownExpose \| null }` | —           |
+| `focus`         | `() => void`                           | —           |
+| `open`          | `() => void`                           | —           |
+| `close`         | `() => void`                           | —           |
+| `clear`         | `() => void`                           | —           |
 
-### 插槽
+### Slots
 
-| 插槽     | 参数                                          | 说明                         |
-| -------- | --------------------------------------------- | ---------------------------- |
-| `prefix` | —                                             | 左侧内容。                   |
-| `suffix` | —                                             | 右侧内容，位于下拉箭头之前。 |
-| `option` | `option: SelectOption`<br>`selected: boolean` | 自定义选项内容。             |
+| Slot     | Payload                                       | Description                                                     |
+| -------- | --------------------------------------------- | --------------------------------------------------------------- |
+| `prefix` | —                                             | Leading content inside the control.                             |
+| `suffix` | —                                             | Trailing content inside the control, before the dropdown arrow. |
+| `option` | `option: SelectOption`<br>`selected: boolean` | Custom option content.                                          |
 
-### 类型定义
+### Type definitions
 
 #### `SelectValue`
 
@@ -170,26 +170,26 @@ string | number;
 
 下拉选项。
 
-| 字段        | 类型               | 默认值 | 说明                                   |
-| ----------- | ------------------ | ------ | -------------------------------------- |
-| `label`     | `string`           | `—`    | 显示文本。                             |
-| `value`     | `string \| number` | `—`    | 选项值。                               |
-| `disabled?` | `boolean`          | `—`    | 是否禁用。                             |
-| `group?`    | `string`           | `—`    | 分组标题；相同分组标题的选项连续渲染。 |
+| Field       | Type               | Default | Description                            |
+| ----------- | ------------------ | ------- | -------------------------------------- |
+| `label`     | `string`           | `—`     | 显示文本。                             |
+| `value`     | `string \| number` | `—`     | 选项值。                               |
+| `disabled?` | `boolean`          | `—`     | 是否禁用。                             |
+| `group?`    | `string`           | `—`     | 分组标题；相同分组标题的选项连续渲染。 |
 
 #### `SubComponents`
 
 内部组件配置。
 
-| 字段        | 类型                 | 默认值 | 说明           |
-| ----------- | -------------------- | ------ | -------------- |
-| `dropdown?` | `SelectDropdownPart` | `—`    | 内部下拉菜单。 |
+| Field       | Type                 | Default | Description    |
+| ----------- | -------------------- | ------- | -------------- |
+| `dropdown?` | `SelectDropdownPart` | `—`     | 内部下拉菜单。 |
 
 #### `SelectDropdownPart`
 
 内部下拉菜单配置。
 
-| 字段      | 类型                           | 默认值 | 说明             |
-| --------- | ------------------------------ | ------ | ---------------- |
-| `props?`  | `Partial<DropdownProps>`       | `—`    | 下拉菜单 props。 |
-| `events?` | `EventHandlers<DropdownEmits>` | `—`    | 下拉菜单事件。   |
+| Field     | Type                           | Default | Description      |
+| --------- | ------------------------------ | ------- | ---------------- |
+| `props?`  | `Partial<DropdownProps>`       | `—`     | 下拉菜单 props。 |
+| `events?` | `EventHandlers<DropdownEmits>` | `—`     | 下拉菜单事件。   |
