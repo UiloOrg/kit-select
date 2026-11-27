@@ -9,6 +9,7 @@ Native select wrapper with placeholder, disabled options and sizes.
 - Category：Form
 - Since：0.1.0
 - Repository：[UiloOrg/kit-select](https://github.com/UiloOrg/kit-select)
+- Documentation：[uilo.dev/components/select](https://uilo.dev/components/select)
 
 ## Install
 
@@ -17,6 +18,14 @@ pnpm add @uilo/kit-select
 ```
 
 ## Usage
+
+```ts
+import { USelect } from '@uilo/kit-select';
+```
+
+## Examples
+
+### Basic usage
 
 ```vue
 <script setup lang="ts">
@@ -80,16 +89,312 @@ const options = [
 </style>
 ```
 
-## Examples
+### Prefix and suffix
 
-- `BasicDemo.en-US.vue`: Basic usage
-- `FeaturesDemo.en-US.vue`: Prefix and suffix
-- `FilterDemo.en-US.vue`: Local filter
-- `MultipleDemo.en-US.vue`: Multiple
-- `RemoteDemo.en-US.vue`: Remote search
-- `CollapseDemo.en-US.vue`: Collapsed tags
-- `PlacementDemo.en-US.vue`: Fixed placement
-- `InnerDemo.en-US.vue`: Inner dropdown
+```vue
+<script setup lang="ts">
+import { UButton } from '@uilo/kit-button';
+import { UIcon } from '@uilo/kit-icon';
+import { ref } from 'vue';
+
+import { USelect, type SelectOption } from '@uilo/kit-select';
+
+const city = ref('sh');
+const applied = ref('');
+const options: SelectOption[] = [
+  { label: 'Shanghai', value: 'sh' },
+  { label: 'Beijing', value: 'bj' },
+];
+
+const apply = (): void => {
+  applied.value = city.value;
+};
+</script>
+
+<template>
+  <div class="demo-list">
+    <section class="demo-item">
+      <h3 class="demo-item__title">Suffix action</h3>
+      <p class="demo-item__desc">
+        suffix sits before the arrow, so the arrow still opens the list.
+      </p>
+      <USelect v-model="city" :loading="false" name="city" :options="options">
+        <template #suffix>
+          <UButton size="sm" variant="ghost" circle aria-label="Filter" @click="apply">
+            <template #icon><UIcon name="search" size="sm" /></template>
+          </UButton>
+        </template>
+      </USelect>
+      <p v-if="applied" class="hint">Filtering: {{ applied }}</p>
+    </section>
+
+    <section class="demo-item">
+      <h3 class="demo-item__title">Prefix icon</h3>
+      <p class="demo-item__desc">prefix renders on the left to convey the field meaning.</p>
+      <USelect v-model="city" name="city-prefix" :options="options">
+        <template #prefix><UIcon name="filter" size="sm" /></template>
+      </USelect>
+    </section>
+  </div>
+</template>
+
+<style scoped>
+.demo-list {
+  display: grid;
+  gap: var(--uilo-space-4);
+  max-width: 360px;
+}
+
+.demo-item {
+  display: grid;
+  justify-items: start;
+  gap: var(--uilo-space-2);
+}
+
+.demo-item__title {
+  margin: 0;
+  color: var(--uilo-color-text-secondary);
+  font-size: var(--uilo-font-size-13);
+  font-weight: var(--uilo-font-weight-medium);
+}
+
+.demo-item__desc,
+.hint {
+  margin: 0;
+  color: var(--uilo-color-text-muted);
+  font-size: var(--uilo-font-size-12);
+}
+</style>
+```
+
+### Local filter
+
+```vue
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { USelect, type SelectOption } from '@uilo/kit-select';
+
+const city = ref('');
+const options = [
+  { label: 'Shanghai', value: 'sh', group: 'Tier 1' },
+  { label: 'Beijing', value: 'bj', group: 'Tier 1' },
+  { label: 'Guangzhou', value: 'gz', group: 'Tier 1' },
+  { label: 'Shenzhen', value: 'sz', group: 'Tier 1' },
+  { label: 'Hangzhou', value: 'hz', group: 'New Tier 1' },
+  { label: 'Chengdu', value: 'cd', group: 'New Tier 1' },
+];
+
+const filterMethod = (query: string, option: SelectOption): boolean => option.label.includes(query);
+</script>
+
+<template>
+  <USelect
+    v-model="city"
+    :options="options"
+    filterable
+    clearable
+    default-first-option
+    :filter-method="filterMethod"
+    placeholder="Search cities"
+  />
+</template>
+```
+
+### Multiple
+
+```vue
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { USelect, type SelectValue } from '@uilo/kit-select';
+
+const value = ref<SelectValue[]>(['sh']);
+const options = [
+  { label: 'Shanghai', value: 'sh' },
+  { label: 'Beijing', value: 'bj' },
+  { label: 'Guangzhou', value: 'gz' },
+  { label: 'Shenzhen', value: 'sz' },
+];
+</script>
+
+<template>
+  <USelect
+    v-model="value"
+    multiple
+    filterable
+    allow-create
+    :multiple-limit="3"
+    :options="options"
+    placeholder="Select cities"
+  />
+</template>
+```
+
+### Remote search
+
+```vue
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { USelect, type SelectOption } from '@uilo/kit-select';
+
+const city = ref('');
+const cities: SelectOption[] = [
+  { label: 'Shanghai', value: 'sh' },
+  { label: 'Beijing', value: 'bj' },
+  { label: 'Guangzhou', value: 'gz' },
+  { label: 'Shenzhen', value: 'sz' },
+  { label: 'Hangzhou', value: 'hz' },
+  { label: 'Chengdu', value: 'cd' },
+];
+
+const search = (query: string): Promise<SelectOption[]> =>
+  new Promise((resolve) => {
+    setTimeout(() => {
+      resolve(cities.filter((item) => item.label.toLowerCase().includes(query.toLowerCase())));
+    }, 400);
+  });
+</script>
+
+<template>
+  <USelect
+    v-model="city"
+    remote
+    filterable
+    :adaptive="true"
+    :debounce="300"
+    :remote-method="search"
+    loading-text="Searching…"
+    empty-text="No options"
+    no-data-text="No city"
+    no-match-text="No matching city"
+    placeholder="Search cities"
+  />
+</template>
+```
+
+### Collapsed tags
+
+```vue
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { USelect, type SelectValue } from '@uilo/kit-select';
+
+const value = ref<SelectValue[]>(['sh', 'bj', 'gz']);
+const options = [
+  { label: 'Shanghai', value: 'sh' },
+  { label: 'Beijing', value: 'bj' },
+  { label: 'Guangzhou', value: 'gz' },
+  { label: 'Shenzhen', value: 'sz' },
+];
+</script>
+
+<template>
+  <USelect
+    v-model="value"
+    multiple
+    collapse-tags
+    :max-collapse-tags="1"
+    :options="options"
+    placeholder="Select cities"
+  />
+</template>
+```
+
+### Fixed placement
+
+```vue
+<script setup lang="ts">
+import { ref } from 'vue';
+
+import { USelect } from '@uilo/kit-select';
+
+const city = ref('');
+const options = [
+  { label: 'Shanghai', value: 'sh' },
+  { label: 'Beijing', value: 'bj' },
+  { label: 'Guangzhou', value: 'gz' },
+  { label: 'Shenzhen', value: 'sz' },
+];
+</script>
+
+<template>
+  <USelect
+    v-model="city"
+    placement="top"
+    :adaptive="false"
+    :options="options"
+    placeholder="Always opens upward"
+  />
+</template>
+```
+
+### Inner dropdown
+
+```vue
+<script setup lang="ts">
+import { UButton } from '@uilo/kit-button';
+import { ref } from 'vue';
+
+import { USelect, type SelectExpose, type SelectOption } from '@uilo/kit-select';
+
+const select = ref<SelectExpose | null>(null);
+const value = ref('sh');
+const lastOpen = ref('');
+const options: SelectOption[] = [
+  { label: 'Shanghai', value: 'sh' },
+  { label: 'Beijing', value: 'bj' },
+];
+
+const onInnerOpen = (open: boolean): void => {
+  lastOpen.value = String(open);
+};
+</script>
+
+<template>
+  <div class="select-inner">
+    <USelect
+      ref="select"
+      v-model="value"
+      :options="options"
+      :sub-components="{
+        dropdown: {
+          props: { panelClass: 'select-inner__panel' },
+          events: { 'update:open': onInnerOpen },
+        },
+      }"
+    />
+    <div class="select-inner__actions">
+      <UButton size="sm" @click="select?.open()">Open</UButton>
+      <UButton size="sm" @click="select?.subComponents.dropdown?.toggle()"
+        >Toggle inner panel</UButton
+      >
+    </div>
+    <p v-if="lastOpen" class="select-inner__hint">Inner update:open: {{ lastOpen }}</p>
+  </div>
+</template>
+
+<style scoped>
+.select-inner {
+  display: grid;
+  gap: var(--uilo-space-2);
+  max-width: 320px;
+}
+
+.select-inner__actions {
+  display: flex;
+  gap: var(--uilo-space-2);
+}
+
+.select-inner__hint {
+  margin: 0;
+  color: var(--uilo-color-text-muted);
+  font-size: var(--uilo-font-size-12);
+}
+</style>
+```
 
 ## API
 
@@ -160,7 +465,7 @@ const options = [
 
 #### `SelectValue`
 
-选择值。
+Selected value.
 
 ```ts
 string | number;
@@ -168,28 +473,28 @@ string | number;
 
 #### `SelectOption`
 
-下拉选项。
+Dropdown option.
 
-| Field       | Type               | Default | Description                            |
-| ----------- | ------------------ | ------- | -------------------------------------- |
-| `label`     | `string`           | `—`     | 显示文本。                             |
-| `value`     | `string \| number` | `—`     | 选项值。                               |
-| `disabled?` | `boolean`          | `—`     | 是否禁用。                             |
-| `group?`    | `string`           | `—`     | 分组标题；相同分组标题的选项连续渲染。 |
+| Field       | Type               | Default | Description                                                    |
+| ----------- | ------------------ | ------- | -------------------------------------------------------------- |
+| `label`     | `string`           | `—`     | Display text.                                                  |
+| `value`     | `string \| number` | `—`     | Option value.                                                  |
+| `disabled?` | `boolean`          | `—`     | Whether disabled.                                              |
+| `group?`    | `string`           | `—`     | Group title; options with the same title render consecutively. |
 
 #### `SubComponents`
 
-内部组件配置。
+Internal component configuration.
 
-| Field       | Type                 | Default | Description    |
-| ----------- | -------------------- | ------- | -------------- |
-| `dropdown?` | `SelectDropdownPart` | `—`     | 内部下拉菜单。 |
+| Field       | Type                 | Default | Description        |
+| ----------- | -------------------- | ------- | ------------------ |
+| `dropdown?` | `SelectDropdownPart` | `—`     | Internal dropdown. |
 
 #### `SelectDropdownPart`
 
-内部下拉菜单配置。
+Internal dropdown configuration.
 
 | Field     | Type                           | Default | Description      |
 | --------- | ------------------------------ | ------- | ---------------- |
-| `props?`  | `Partial<DropdownProps>`       | `—`     | 下拉菜单 props。 |
-| `events?` | `EventHandlers<DropdownEmits>` | `—`     | 下拉菜单事件。   |
+| `props?`  | `Partial<DropdownProps>`       | `—`     | Dropdown props.  |
+| `events?` | `EventHandlers<DropdownEmits>` | `—`     | Dropdown events. |

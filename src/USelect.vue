@@ -2,32 +2,65 @@
 import type { DropdownEmits, DropdownExpose, DropdownProps } from '@uilo/kit-dropdown';
 import type { EventHandlers } from '@uilo/kit-sub-components';
 
-/** 下拉选项。 */
+/**
+ * 下拉选项。
+ * @en Dropdown option.
+ */
 export interface SelectOption {
-  /** 显示文本。 */
+  /**
+   * 显示文本。
+   * @en Display text.
+   */
   label: string;
-  /** 选项值。 */
+  /**
+   * 选项值。
+   * @en Option value.
+   */
   value: string | number;
-  /** 是否禁用。 */
+  /**
+   * 是否禁用。
+   * @en Whether disabled.
+   */
   disabled?: boolean;
-  /** 分组标题；相同分组标题的选项连续渲染。 */
+  /**
+   * 分组标题；相同分组标题的选项连续渲染。
+   * @en Group title; options with the same title render consecutively.
+   */
   group?: string;
 }
 
-/** 选择值。 */
+/**
+ * 选择值。
+ * @en Selected value.
+ */
 export type SelectValue = string | number;
 
-/** 内部下拉菜单配置。 */
+/**
+ * 内部下拉菜单配置。
+ * @en Internal dropdown configuration.
+ */
 export interface SelectDropdownPart {
-  /** 下拉菜单 props。 */
+  /**
+   * 下拉菜单 props。
+   * @en Dropdown props.
+   */
   props?: Partial<DropdownProps>;
-  /** 下拉菜单事件。 */
+  /**
+   * 下拉菜单事件。
+   * @en Dropdown events.
+   */
   events?: EventHandlers<DropdownEmits>;
 }
 
-/** 内部组件配置。 */
+/**
+ * 内部组件配置。
+ * @en Internal component configuration.
+ */
 export interface SubComponents {
-  /** 内部下拉菜单。 */
+  /**
+   * 内部下拉菜单。
+   * @en Internal dropdown.
+   */
   dropdown?: SelectDropdownPart;
 }
 
@@ -142,7 +175,10 @@ export interface Props {
    * @default true
    */
   adaptive?: boolean;
-  /** 内部组件配置。 */
+  /**
+   * 内部组件配置。
+   * @en Internal component configuration.
+   */
   subComponents?: SubComponents;
 }
 
