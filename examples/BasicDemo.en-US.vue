@@ -17,12 +17,29 @@ const options = [
     <section class="demo-item">
       <h3 class="demo-item__title">With form field</h3>
       <UFormField label="Interface language" html-for="locale">
-        <USelect id="locale" v-model="locale" :options="options" />
+        <USelect
+          id="locale"
+          v-model="locale"
+          :options="options"
+          required
+          aria-describedby="locale-help"
+        />
       </UFormField>
+      <p id="locale-help" class="demo-hint">
+        Takes effect immediately and switches the interface language.
+      </p>
     </section>
     <section class="demo-item">
       <h3 class="demo-item__title">Placeholder</h3>
-      <USelect :options="options" placeholder="Select a language" />
+      <USelect :options="options" aria-label="Interface language" placeholder="Select a language" />
+    </section>
+    <section class="demo-item">
+      <h3 id="locale-external-label" class="demo-item__title">External label</h3>
+      <USelect
+        :options="options"
+        aria-labelledby="locale-external-label"
+        placeholder="Named by the heading"
+      />
     </section>
     <section class="demo-item">
       <h3 class="demo-item__title">Disabled</h3>
@@ -55,5 +72,11 @@ const options = [
   color: var(--uilo-color-text-secondary);
   font-size: var(--uilo-font-size-13);
   font-weight: var(--uilo-font-weight-medium);
+}
+
+.demo-hint {
+  margin: 0;
+  color: var(--uilo-color-text-muted);
+  font-size: var(--uilo-font-size-12);
 }
 </style>

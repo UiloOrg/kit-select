@@ -170,3 +170,67 @@ describe('USelect subComponents API', () => {
     expect(exposed.subComponents.dropdown).toBeTruthy();
   });
 });
+
+describe('USelect keyboard and accessibility', () => {
+  it('写入 aria-label、描述与必填状态', () => {
+    wrapper = mountSelect({
+      required: true,
+      invalid: true,
+      ariaLabel: '语言',
+      ariaLabelledby: 'language-label',
+      ariaDescribedby: 'language-help',
+    });
+    const input = wrapper.find('input.u-select__control');
+    expect(input.attributes('aria-label')).toBe('语言');
+    expect(input.attributes('aria-labelledby')).toBe('language-label');
+    expect(input.attributes('aria-describedby')).toBe('language-help');
+    expect(input.attributes('aria-invalid')).toBe('true');
+    expect(input.attributes('aria-required')).toBe('true');
+  });
+
+  it('空格打开面板，Home/End 移动高亮并跳过禁用项', async () => {
+    wrapper = mountSelect();
+    const root = wrapper.find('.u-select');
+    await root.trigger('keydown', { key: ' ' });
+    await vi.waitFor(() => expect(panelOptions().length).toBeGreaterThan(0));
+
+    await root.trigger('keydown', { key: 'End' });
+    await vi.waitFor(() =>
+      expect(document.querySelector('.u-select__option.is-active')?.textContent).toContain(
+        'English',
+      ),
+    );
+
+    await root.trigger('keydown', { key: 'Home' });
+    await vi.waitFor(() =>
+      expect(document.querySelector('.u-select__option.is-active')?.textContent).toContain('中文'),
+    );
+  });
+
+  it('打印字符触发 typeahead 并高亮匹配项', async () => {
+    wrapper = mountSelect();
+    await wrapper.find('.u-select').trigger('keydown', { key: 'e' });
+    await vi.waitFor(() =>
+      expect(document.querySelector('.u-select__option.is-active')?.textContent).toContain(
+        'English',
+      ),
+    );
+  });
+
+  it('无高亮项时 Enter 创建新选项', async () => {
+    wrapper = mountSelect({ filterable: true, allowCreate: true });
+    await openPanel(wrapper as ReturnType<typeof mountSelect>);
+    const input = wrapper.find('input.u-select__control');
+    await input.setValue('新语言');
+    await input.trigger('keydown', { key: 'Enter' });
+    expect(wrapper.emitted('update:modelValue')?.[0]).toEqual(['新语言']);
+  });
+
+  it('清空后焦点回到输入框', async () => {
+    wrapper = mountSelect({ clearable: true, modelValue: 'zh-CN' });
+    await wrapper.find('.u-select__clear').trigger('click');
+    await vi.waitFor(() =>
+      expect(document.activeElement).toBe(wrapper?.find('input.u-select__control').element),
+    );
+  });
+});

@@ -4,7 +4,7 @@
 
 > 自动生成，请修改组件 `<script>` 块的 TSDoc、`src/i18n/*.json` 文案或 `package.json` 的 `uilo` 后运行 `pnpm docs:gen`。
 
-自定义下拉选择器，支持本地筛选、远程搜索、占位与尺寸。
+自定义下拉选择器，支持本地筛选、远程搜索、多选新建、标签折叠、键盘导航与可访问性属性。
 
 - 分类：表单
 - 起始版本：0.1.0
@@ -47,12 +47,27 @@ const options = [
     <section class="demo-item">
       <h3 class="demo-item__title">配合表单字段</h3>
       <UFormField label="界面语言" html-for="locale">
-        <USelect id="locale" v-model="locale" :options="options" />
+        <USelect
+          id="locale"
+          v-model="locale"
+          :options="options"
+          required
+          aria-describedby="locale-help"
+        />
       </UFormField>
+      <p id="locale-help" class="demo-hint">选择后立即生效，可用于切换界面语言。</p>
     </section>
     <section class="demo-item">
       <h3 class="demo-item__title">占位提示</h3>
-      <USelect :options="options" placeholder="请选择语言" />
+      <USelect :options="options" aria-label="界面语言" placeholder="请选择语言" />
+    </section>
+    <section class="demo-item">
+      <h3 id="locale-external-label" class="demo-item__title">外部标签</h3>
+      <USelect
+        :options="options"
+        aria-labelledby="locale-external-label"
+        placeholder="由标题提供名称"
+      />
     </section>
     <section class="demo-item">
       <h3 class="demo-item__title">禁用状态</h3>
@@ -85,6 +100,12 @@ const options = [
   color: var(--uilo-color-text-secondary);
   font-size: var(--uilo-font-size-13);
   font-weight: var(--uilo-font-weight-medium);
+}
+
+.demo-hint {
+  margin: 0;
+  color: var(--uilo-color-text-muted);
+  font-size: var(--uilo-font-size-12);
 }
 </style>
 ```
@@ -404,6 +425,10 @@ const onInnerOpen = (open: boolean): void => {
 | `placeholder?`        | `string`                                           | `—`        | 空值时的占位项。                                  |
 | `disabled?`           | `boolean`                                          | `false`    | 是否禁用。                                        |
 | `invalid?`            | `boolean`                                          | `false`    | 错误态。                                          |
+| `required?`           | `boolean`                                          | `false`    | 是否必填（ARIA）。                                |
+| `ariaLabel?`          | `string`                                           | `—`        | 无可见标签时的可访问名称。                        |
+| `ariaLabelledby?`     | `string`                                           | `—`        | 关联可见标签的 id。                               |
+| `ariaDescribedby?`    | `string`                                           | `—`        | 关联提示或错误文本的 id。                         |
 | `multiple?`           | `boolean`                                          | `false`    | 是否多选。                                        |
 | `filterable?`         | `boolean`                                          | `false`    | 是否可输入关键词筛选。                            |
 | `remote?`             | `boolean`                                          | `false`    | 是否远程搜索（配合 `remoteMethod`）。             |

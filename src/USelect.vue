@@ -91,6 +91,27 @@ export interface Props {
    */
   invalid?: boolean;
   /**
+   * 是否必填（ARIA）。
+   * @default false
+   * @en Whether required (ARIA).
+   */
+  required?: boolean;
+  /**
+   * 无可见标签时的可访问名称。
+   * @en Accessible name when no visible label is available.
+   */
+  ariaLabel?: string;
+  /**
+   * 关联可见标签的 id。
+   * @en Id of the visible label.
+   */
+  ariaLabelledby?: string;
+  /**
+   * 关联提示或错误文本的 id。
+   * @en Id of the hint or error text.
+   */
+  ariaDescribedby?: string;
+  /**
    * 是否多选。
    * @default false
    */
@@ -247,6 +268,10 @@ const props = withDefaults(defineProps<Props>(), {
   placeholder: '',
   disabled: false,
   invalid: false,
+  required: false,
+  ariaLabel: '',
+  ariaLabelledby: '',
+  ariaDescribedby: '',
   multiple: false,
   filterable: false,
   remote: false,
@@ -307,6 +332,8 @@ const dropdownEvents = computed(() =>
 );
 
 let searchTimer: ReturnType<typeof setTimeout> | undefined;
+let typeTimer: ReturnType<typeof setTimeout> | undefined;
+let typeBuffer = '';
 let requestId = 0;
 
 const values = computed<SelectValue[]>(() => {
@@ -516,6 +543,7 @@ const clear = (): void => {
   emitValue(props.multiple ? [] : '');
   emit('clear');
   close();
+  void nextTick(() => (inputEl.value ?? rootEl.value)?.focus());
 };
 
 const create = (): void => {
@@ -538,13 +566,45 @@ const move = (delta: number): void => {
     return;
   }
   const enabled = visibleOptions.value
-    .map((option, index) => (option.disabled ? -1 : index))
+    .map((option, index) => (optionDisabled(option) ? -1 : index))
     .filter((index) => index >= 0);
   if (!enabled.length) return;
   const current = enabled.indexOf(activeIndex.value);
   const base = current === -1 ? (delta > 0 ? -1 : 0) : current;
   const next = enabled[(base + delta + enabled.length) % enabled.length];
   if (next !== undefined) activeIndex.value = next;
+};
+
+const moveEdge = (last: boolean): void => {
+  if (!open.value) openList();
+  const enabled = visibleOptions.value
+    .map((option, index) => (optionDisabled(option) ? -1 : index))
+    .filter((index) => index >= 0);
+  if (!enabled.length) return;
+  const target = last ? enabled.at(-1) : enabled[0];
+  if (target !== undefined) activeIndex.value = target;
+};
+
+const typeahead = (key: string): void => {
+  if (props.filterable || key.length !== 1 || /\s/.test(key)) return;
+  typeBuffer += key.toLowerCase();
+  if (typeTimer) clearTimeout(typeTimer);
+  typeTimer = setTimeout(() => {
+    typeBuffer = '';
+  }, 500);
+  const repeated = typeBuffer.length > 1 && [...typeBuffer].every((char) => char === typeBuffer[0]);
+  const keyword = repeated ? typeBuffer.charAt(0) : typeBuffer;
+  const enabled = visibleOptions.value.filter((option) => !optionDisabled(option));
+  if (!enabled.length) return;
+  const start = activeIndex.value >= 0 ? activeIndex.value + 1 : 0;
+  const ordered = [...visibleOptions.value.slice(start), ...visibleOptions.value.slice(0, start)];
+  const match =
+    ordered.find(
+      (option) => !optionDisabled(option) && option.label.toLowerCase().startsWith(keyword),
+    ) ?? enabled.find((option) => option.label.toLowerCase().startsWith(keyword));
+  if (!match) return;
+  if (!open.value) openList();
+  activeIndex.value = visibleOptions.value.indexOf(match);
 };
 
 const handleEnter = (event: KeyboardEvent): void => {
@@ -554,9 +614,26 @@ const handleEnter = (event: KeyboardEvent): void => {
     return;
   }
   const option = visibleOptions.value[activeIndex.value];
-  if (!option) return;
+  if (!option) {
+    if (showCreate.value) {
+      event.preventDefault();
+      create();
+    }
+    return;
+  }
   event.preventDefault();
   pick(option);
+};
+
+const handleSpace = (event: KeyboardEvent): void => {
+  if (props.filterable) return;
+  event.preventDefault();
+  if (!open.value) {
+    openList();
+    return;
+  }
+  const option = visibleOptions.value[activeIndex.value];
+  if (option) pick(option);
 };
 
 const handleEscape = (event: KeyboardEvent): void => {
@@ -573,30 +650,41 @@ const handleBackspace = (event: KeyboardEvent): void => {
   remove(last);
 };
 
+const keyActions: Record<string, (event: KeyboardEvent) => void> = {
+  ArrowDown: (event) => {
+    event.preventDefault();
+    move(1);
+  },
+  ArrowUp: (event) => {
+    event.preventDefault();
+    move(-1);
+  },
+  Enter: handleEnter,
+  ' ': handleSpace,
+  Escape: handleEscape,
+  Home: (event) => {
+    event.preventDefault();
+    moveEdge(false);
+  },
+  End: (event) => {
+    event.preventDefault();
+    moveEdge(true);
+  },
+  Tab: () => {
+    if (open.value) close();
+  },
+  Backspace: handleBackspace,
+};
+
 const onKeydown = (event: KeyboardEvent): void => {
-  switch (event.key) {
-    case 'ArrowDown':
-      event.preventDefault();
-      move(1);
-      break;
-    case 'ArrowUp':
-      event.preventDefault();
-      move(-1);
-      break;
-    case 'Enter':
-      handleEnter(event);
-      break;
-    case 'Escape':
-      handleEscape(event);
-      break;
-    case 'Tab':
-      if (open.value) close();
-      break;
-    case 'Backspace':
-      handleBackspace(event);
-      break;
-    default:
-      break;
+  const action = keyActions[event.key];
+  if (action) {
+    action(event);
+    return;
+  }
+  if (!event.ctrlKey && !event.metaKey && !event.altKey) {
+    event.preventDefault();
+    typeahead(event.key);
   }
 };
 
@@ -653,6 +741,7 @@ watch(activeIndex, async (index) => {
 
 onBeforeUnmount(() => {
   clearSearchTimer();
+  if (typeTimer) clearTimeout(typeTimer);
   if (typeof window !== 'undefined') {
     window.removeEventListener('resize', updatePlacement);
     window.removeEventListener('scroll', updatePlacement, true);
@@ -732,6 +821,11 @@ defineExpose({
           :aria-controls="listId"
           :aria-activedescendant="activeId"
           aria-autocomplete="list"
+          :aria-label="ariaLabel || undefined"
+          :aria-labelledby="ariaLabelledby || undefined"
+          :aria-describedby="ariaDescribedby || undefined"
+          :aria-invalid="invalid ? 'true' : undefined"
+          :aria-required="required ? 'true' : undefined"
           :value="inputValue"
           :placeholder="values.length ? '' : placeholder"
           :disabled="disabled"
@@ -752,6 +846,11 @@ defineExpose({
         :aria-controls="listId"
         :aria-activedescendant="activeId"
         :aria-autocomplete="filterable ? 'list' : undefined"
+        :aria-label="ariaLabel || undefined"
+        :aria-labelledby="ariaLabelledby || undefined"
+        :aria-describedby="ariaDescribedby || undefined"
+        :aria-invalid="invalid ? 'true' : undefined"
+        :aria-required="required ? 'true' : undefined"
         :value="inputValue"
         :readonly="!filterable"
         :placeholder="selectedOptions.length ? '' : placeholder"
@@ -957,6 +1056,12 @@ defineExpose({
 .u-select__tag-close:hover {
   background: var(--uilo-color-bg-subtle);
   color: var(--uilo-color-text-primary);
+}
+
+.u-select__tag-close:focus-visible,
+.u-select__clear:focus-visible {
+  outline: var(--uilo-focus-ring-width) solid var(--uilo-color-focus-ring);
+  outline-offset: calc(var(--uilo-focus-ring-offset) * -1);
 }
 
 .u-select__placeholder {

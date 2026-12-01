@@ -4,7 +4,7 @@ English | [简体中文](https://github.com/UiloOrg/kit-select/blob/main/README.
 
 > Auto-generated. Edit TSDoc in the component `<script>` block, copy in `src/i18n/*.json`, or `uilo` in `package.json`, then run `pnpm docs:gen`.
 
-Native select wrapper with placeholder, disabled options and sizes.
+Custom dropdown select with local filter, remote search, multiple selection, tag creation, collapsed tags, keyboard navigation and accessibility attributes.
 
 - Category：Form
 - Since：0.1.0
@@ -47,12 +47,29 @@ const options = [
     <section class="demo-item">
       <h3 class="demo-item__title">With form field</h3>
       <UFormField label="Interface language" html-for="locale">
-        <USelect id="locale" v-model="locale" :options="options" />
+        <USelect
+          id="locale"
+          v-model="locale"
+          :options="options"
+          required
+          aria-describedby="locale-help"
+        />
       </UFormField>
+      <p id="locale-help" class="demo-hint">
+        Takes effect immediately and switches the interface language.
+      </p>
     </section>
     <section class="demo-item">
       <h3 class="demo-item__title">Placeholder</h3>
-      <USelect :options="options" placeholder="Select a language" />
+      <USelect :options="options" aria-label="Interface language" placeholder="Select a language" />
+    </section>
+    <section class="demo-item">
+      <h3 id="locale-external-label" class="demo-item__title">External label</h3>
+      <USelect
+        :options="options"
+        aria-labelledby="locale-external-label"
+        placeholder="Named by the heading"
+      />
     </section>
     <section class="demo-item">
       <h3 class="demo-item__title">Disabled</h3>
@@ -85,6 +102,12 @@ const options = [
   color: var(--uilo-color-text-secondary);
   font-size: var(--uilo-font-size-13);
   font-weight: var(--uilo-font-weight-medium);
+}
+
+.demo-hint {
+  margin: 0;
+  color: var(--uilo-color-text-muted);
+  font-size: var(--uilo-font-size-12);
 }
 </style>
 ```
@@ -400,47 +423,51 @@ const onInnerOpen = (open: boolean): void => {
 
 ### Props
 
-| Prop                  | Type                                               | Default    | Description                                  |
-| --------------------- | -------------------------------------------------- | ---------- | -------------------------------------------- |
-| `modelValue?`         | `SelectValue \| SelectValue[]`                     | `''`       | Bound value.                                 |
-| `options`             | `SelectOption[]`                                   | `—`        | Option list.                                 |
-| `size?`               | `'sm' \| 'md' \| 'lg'`                             | `'md'`     | Control height.                              |
-| `placeholder?`        | `string`                                           | `—`        | Placeholder option shown for an empty value. |
-| `disabled?`           | `boolean`                                          | `false`    | Whether interaction is disabled.             |
-| `invalid?`            | `boolean`                                          | `false`    | Invalid state.                               |
-| `multiple?`           | `boolean`                                          | `false`    | —                                            |
-| `filterable?`         | `boolean`                                          | `false`    | —                                            |
-| `remote?`             | `boolean`                                          | `false`    | —                                            |
-| `remoteMethod?`       | `(query: string) => Promise<SelectOption[]>`       | `—`        | —                                            |
-| `debounce?`           | `number`                                           | `300`      | —                                            |
-| `emptyText?`          | `string`                                           | `—`        | —                                            |
-| `loadingText?`        | `string`                                           | `—`        | —                                            |
-| `id?`                 | `string`                                           | `—`        | Native id.                                   |
-| `name?`               | `string`                                           | `—`        | Native name.                                 |
-| `clearable?`          | `boolean`                                          | `false`    | —                                            |
-| `multipleLimit?`      | `number`                                           | `0`        | —                                            |
-| `collapseTags?`       | `boolean`                                          | `false`    | —                                            |
-| `maxCollapseTags?`    | `number`                                           | `1`        | —                                            |
-| `filterMethod?`       | `(query: string, option: SelectOption) => boolean` | `—`        | —                                            |
-| `loading?`            | `boolean`                                          | `false`    | —                                            |
-| `noDataText?`         | `string`                                           | `—`        | —                                            |
-| `noMatchText?`        | `string`                                           | `—`        | —                                            |
-| `allowCreate?`        | `boolean`                                          | `false`    | —                                            |
-| `defaultFirstOption?` | `boolean`                                          | `false`    | —                                            |
-| `placement?`          | `'bottom' \| 'top'`                                | `'bottom'` | —                                            |
-| `adaptive?`           | `boolean`                                          | `true`     | —                                            |
-| `subComponents?`      | `SubComponents`                                    | `—`        | Subcomponent configuration.                  |
+| Prop                  | Type                                               | Default    | Description                                                    |
+| --------------------- | -------------------------------------------------- | ---------- | -------------------------------------------------------------- |
+| `modelValue?`         | `SelectValue \| SelectValue[]`                     | `''`       | Bound value; an array in multiple mode.                        |
+| `options`             | `SelectOption[]`                                   | `—`        | Option list.                                                   |
+| `size?`               | `'sm' \| 'md' \| 'lg'`                             | `'md'`     | Control height.                                                |
+| `placeholder?`        | `string`                                           | `—`        | Placeholder shown when empty.                                  |
+| `disabled?`           | `boolean`                                          | `false`    | Whether interaction is disabled.                               |
+| `invalid?`            | `boolean`                                          | `false`    | Invalid state.                                                 |
+| `required?`           | `boolean`                                          | `false`    | Whether required (ARIA).                                       |
+| `ariaLabel?`          | `string`                                           | `—`        | Accessible name when no visible label is available.            |
+| `ariaLabelledby?`     | `string`                                           | `—`        | Id of the visible label.                                       |
+| `ariaDescribedby?`    | `string`                                           | `—`        | Id of the hint or error text.                                  |
+| `multiple?`           | `boolean`                                          | `false`    | Enable multiple selection.                                     |
+| `filterable?`         | `boolean`                                          | `false`    | Allow typing to filter options.                                |
+| `remote?`             | `boolean`                                          | `false`    | Load options from remoteMethod.                                |
+| `remoteMethod?`       | `(query: string) => Promise<SelectOption[]>`       | `—`        | Remote search method returning matching options.               |
+| `debounce?`           | `number`                                           | `300`      | Remote search debounce in milliseconds.                        |
+| `emptyText?`          | `string`                                           | `—`        | Fallback empty text.                                           |
+| `loadingText?`        | `string`                                           | `—`        | Loading text.                                                  |
+| `id?`                 | `string`                                           | `—`        | Native id.                                                     |
+| `name?`               | `string`                                           | `—`        | Native name; submitted through hidden inputs.                  |
+| `clearable?`          | `boolean`                                          | `false`    | Show a clear button.                                           |
+| `multipleLimit?`      | `number`                                           | `0`        | Maximum selections in multiple mode; 0 means unlimited.        |
+| `collapseTags?`       | `boolean`                                          | `false`    | Collapse tags above the visible count.                         |
+| `maxCollapseTags?`    | `number`                                           | `1`        | Number of tags kept visible when collapsed.                    |
+| `filterMethod?`       | `(query: string, option: SelectOption) => boolean` | `—`        | Custom local filter predicate.                                 |
+| `loading?`            | `boolean`                                          | `false`    | Controlled loading state.                                      |
+| `noDataText?`         | `string`                                           | `—`        | Text when there are no options.                                |
+| `noMatchText?`        | `string`                                           | `—`        | Text when filtering returns no options.                        |
+| `allowCreate?`        | `boolean`                                          | `false`    | Allow creating an option from the query (requires filterable). |
+| `defaultFirstOption?` | `boolean`                                          | `false`    | Highlight the first enabled option when opening.               |
+| `placement?`          | `'bottom' \| 'top'`                                | `'bottom'` | Preferred panel placement.                                     |
+| `adaptive?`           | `boolean`                                          | `true`     | Flip the panel when there is not enough space.                 |
+| `subComponents?`      | `SubComponents`                                    | `—`        | Inner dropdown props and events.                               |
 
 ### Events
 
 | Event               | Payload                                 | Description                              |
 | ------------------- | --------------------------------------- | ---------------------------------------- |
 | `update:modelValue` | `[value: SelectValue \| SelectValue[]]` | Emitted when the selected value changes. |
-| `change`            | `[value: SelectValue \| SelectValue[]]` | Native change event.                     |
-| `search`            | `[query: string]`                       | —                                        |
-| `clear`             | `[]`                                    | —                                        |
-| `removeTag`         | `[value: SelectValue]`                  | —                                        |
-| `visibleChange`     | `[visible: boolean]`                    | —                                        |
+| `change`            | `[value: SelectValue \| SelectValue[]]` | Emitted together with update:modelValue. |
+| `search`            | `[query: string]`                       | Emitted when the filter query changes.   |
+| `clear`             | `[]`                                    | Emitted when cleared.                    |
+| `removeTag`         | `[value: SelectValue]`                  | Emitted when a tag is removed.           |
+| `visibleChange`     | `[visible: boolean]`                    | Emitted when the panel opens or closes.  |
 
 ### Exposed API
 
@@ -455,11 +482,11 @@ const onInnerOpen = (open: boolean): void => {
 
 ### Slots
 
-| Slot     | Payload                                       | Description                                                     |
-| -------- | --------------------------------------------- | --------------------------------------------------------------- |
-| `prefix` | —                                             | Leading content inside the control.                             |
-| `suffix` | —                                             | Trailing content inside the control, before the dropdown arrow. |
-| `option` | `option: SelectOption`<br>`selected: boolean` | Custom option content.                                          |
+| Slot     | Payload                                       | Description                         |
+| -------- | --------------------------------------------- | ----------------------------------- |
+| `prefix` | —                                             | Leading content inside the control. |
+| `suffix` | —                                             | Trailing content before the arrow.  |
+| `option` | `option: SelectOption`<br>`selected: boolean` | Custom option content.              |
 
 ### Type definitions
 

@@ -1,11 +1,12 @@
 {
   "meta.title": "选择器",
-  "meta.description": "自定义下拉选择器，支持本地筛选、远程搜索、占位与尺寸。",
+  "meta.description": "自定义下拉选择器，支持本地筛选、远程搜索、多选新建、标签折叠、键盘导航与可访问性属性。",
   "examples.InnerDemo": "内部下拉配置",
   "examples.FeaturesDemo": "前缀与后缀",
   "examples.FilterDemo": "本地筛选",
   "examples.MultipleDemo": "多选",
   "examples.RemoteDemo": "远程搜索",
   "examples.CollapseDemo": "折叠标签",
-  "examples.PlacementDemo": "固定方向"
+  "examples.PlacementDemo": "固定方向",
+  "examples.BasicDemo": "基础用法"
 }
