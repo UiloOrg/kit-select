@@ -318,6 +318,7 @@ const dropdownProps = computed<Partial<DropdownProps>>(() => {
     ariaMultiselectable: props.multiple,
     panelId: listId,
     placement: currentPlacement.value === 'top' ? 'top-start' : 'bottom-start',
+    adaptive: props.adaptive,
   };
   const merged = mergeSubProps(rest, own);
   return { ...merged, panelClass: ['u-select__panel', panelClass].filter(Boolean).join(' ') };
