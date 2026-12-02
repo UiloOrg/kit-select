@@ -256,13 +256,13 @@ export interface Expose {
 </script>
 
 <script setup lang="ts">
-import { useComponentSize, useUiloLocale } from '@uilo/kit-config';
+import { useComponentSize, useUiloLocale, useComponentProps } from '@uilo/kit-config';
 import { UDropdown } from '@uilo/kit-dropdown';
 import { mergeSubEvents, mergeSubProps } from '@uilo/kit-sub-components';
 import { useId } from '@uilo/kit-use-id';
 import { computed, nextTick, onBeforeUnmount, ref, useSlots, watch } from 'vue';
 
-const props = withDefaults(defineProps<Props>(), {
+const rawProps = withDefaults(defineProps<Props>(), {
   modelValue: '',
   options: () => [],
   placeholder: '',
@@ -288,8 +288,9 @@ const props = withDefaults(defineProps<Props>(), {
   subComponents: () => ({}),
 });
 const emit = defineEmits<Emits>();
+const props = useComponentProps('USelect', rawProps);
 const slots = useSlots();
-const size = useComponentSize(props, ['sm', 'md', 'lg']);
+const resolvedSize = useComponentSize(props, ['sm', 'md', 'lg'], 'USelect');
 const { locale } = useUiloLocale();
 
 const open = ref(false);
@@ -773,7 +774,7 @@ defineExpose({
       ref="rootEl"
       class="u-select"
       :class="[
-        `u-select--${size}`,
+        `u-select--${resolvedSize}`,
         {
           'is-disabled': disabled,
           'is-invalid': invalid,

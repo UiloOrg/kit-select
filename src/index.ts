@@ -1,3 +1,5 @@
+import './components-default';
+
 export { default as USelect } from './USelect.vue';
 export type {
   Emits as SelectEmits,

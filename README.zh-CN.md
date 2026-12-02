@@ -420,22 +420,22 @@ const onInnerOpen = (open: boolean): void => {
 | 属性                  | 类型                                               | 默认值     | 说明                                              |
 | --------------------- | -------------------------------------------------- | ---------- | ------------------------------------------------- |
 | `modelValue?`         | `SelectValue \| SelectValue[]`                     | `''`       | 双向绑定值；多选时为数组。                        |
-| `options`             | `SelectOption[]`                                   | `—`        | 选项列表。                                        |
+| `options`             | `SelectOption[]`                                   | `[]`       | 选项列表。                                        |
 | `size?`               | `'sm' \| 'md' \| 'lg'`                             | `'md'`     | 控件高度。                                        |
-| `placeholder?`        | `string`                                           | `—`        | 空值时的占位项。                                  |
+| `placeholder?`        | `string`                                           | `''`       | 空值时的占位项。                                  |
 | `disabled?`           | `boolean`                                          | `false`    | 是否禁用。                                        |
 | `invalid?`            | `boolean`                                          | `false`    | 错误态。                                          |
 | `required?`           | `boolean`                                          | `false`    | 是否必填（ARIA）。                                |
-| `ariaLabel?`          | `string`                                           | `—`        | 无可见标签时的可访问名称。                        |
-| `ariaLabelledby?`     | `string`                                           | `—`        | 关联可见标签的 id。                               |
-| `ariaDescribedby?`    | `string`                                           | `—`        | 关联提示或错误文本的 id。                         |
+| `ariaLabel?`          | `string`                                           | `''`       | 无可见标签时的可访问名称。                        |
+| `ariaLabelledby?`     | `string`                                           | `''`       | 关联可见标签的 id。                               |
+| `ariaDescribedby?`    | `string`                                           | `''`       | 关联提示或错误文本的 id。                         |
 | `multiple?`           | `boolean`                                          | `false`    | 是否多选。                                        |
 | `filterable?`         | `boolean`                                          | `false`    | 是否可输入关键词筛选。                            |
 | `remote?`             | `boolean`                                          | `false`    | 是否远程搜索（配合 `remoteMethod`）。             |
 | `remoteMethod?`       | `(query: string) => Promise<SelectOption[]>`       | `—`        | 远程搜索方法，返回匹配的选项。                    |
 | `debounce?`           | `number`                                           | `300`      | 远程搜索防抖毫秒数。                              |
-| `emptyText?`          | `string`                                           | `—`        | 无匹配项时的文案。                                |
-| `loadingText?`        | `string`                                           | `—`        | 远程加载中的文案。                                |
+| `emptyText?`          | `string`                                           | `''`       | 无匹配项时的文案。                                |
+| `loadingText?`        | `string`                                           | `''`       | 远程加载中的文案。                                |
 | `id?`                 | `string`                                           | `—`        | 原生 id。                                         |
 | `name?`               | `string`                                           | `—`        | 原生 name；提交时写入隐藏 input。                 |
 | `clearable?`          | `boolean`                                          | `false`    | 是否显示清除按钮。                                |
@@ -450,7 +450,7 @@ const onInnerOpen = (open: boolean): void => {
 | `defaultFirstOption?` | `boolean`                                          | `false`    | 打开时是否默认高亮第一项。                        |
 | `placement?`          | `'bottom' \| 'top'`                                | `'bottom'` | 面板首选展开方向。                                |
 | `adaptive?`           | `boolean`                                          | `true`     | 空间不足时是否自动翻转方向。                      |
-| `subComponents?`      | `SubComponents`                                    | `—`        | 内部组件配置。                                    |
+| `subComponents?`      | `SubComponents`                                    | `{}`       | 内部组件配置。                                    |
 
 ### 事件
 

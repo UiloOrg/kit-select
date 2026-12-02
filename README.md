@@ -426,22 +426,22 @@ const onInnerOpen = (open: boolean): void => {
 | Prop                  | Type                                               | Default    | Description                                                    |
 | --------------------- | -------------------------------------------------- | ---------- | -------------------------------------------------------------- |
 | `modelValue?`         | `SelectValue \| SelectValue[]`                     | `''`       | Bound value; an array in multiple mode.                        |
-| `options`             | `SelectOption[]`                                   | `—`        | Option list.                                                   |
+| `options`             | `SelectOption[]`                                   | `[]`       | Option list.                                                   |
 | `size?`               | `'sm' \| 'md' \| 'lg'`                             | `'md'`     | Control height.                                                |
-| `placeholder?`        | `string`                                           | `—`        | Placeholder shown when empty.                                  |
+| `placeholder?`        | `string`                                           | `''`       | Placeholder shown when empty.                                  |
 | `disabled?`           | `boolean`                                          | `false`    | Whether interaction is disabled.                               |
 | `invalid?`            | `boolean`                                          | `false`    | Invalid state.                                                 |
 | `required?`           | `boolean`                                          | `false`    | Whether required (ARIA).                                       |
-| `ariaLabel?`          | `string`                                           | `—`        | Accessible name when no visible label is available.            |
-| `ariaLabelledby?`     | `string`                                           | `—`        | Id of the visible label.                                       |
-| `ariaDescribedby?`    | `string`                                           | `—`        | Id of the hint or error text.                                  |
+| `ariaLabel?`          | `string`                                           | `''`       | Accessible name when no visible label is available.            |
+| `ariaLabelledby?`     | `string`                                           | `''`       | Id of the visible label.                                       |
+| `ariaDescribedby?`    | `string`                                           | `''`       | Id of the hint or error text.                                  |
 | `multiple?`           | `boolean`                                          | `false`    | Enable multiple selection.                                     |
 | `filterable?`         | `boolean`                                          | `false`    | Allow typing to filter options.                                |
 | `remote?`             | `boolean`                                          | `false`    | Load options from remoteMethod.                                |
 | `remoteMethod?`       | `(query: string) => Promise<SelectOption[]>`       | `—`        | Remote search method returning matching options.               |
 | `debounce?`           | `number`                                           | `300`      | Remote search debounce in milliseconds.                        |
-| `emptyText?`          | `string`                                           | `—`        | Fallback empty text.                                           |
-| `loadingText?`        | `string`                                           | `—`        | Loading text.                                                  |
+| `emptyText?`          | `string`                                           | `''`       | Fallback empty text.                                           |
+| `loadingText?`        | `string`                                           | `''`       | Loading text.                                                  |
 | `id?`                 | `string`                                           | `—`        | Native id.                                                     |
 | `name?`               | `string`                                           | `—`        | Native name; submitted through hidden inputs.                  |
 | `clearable?`          | `boolean`                                          | `false`    | Show a clear button.                                           |
@@ -456,7 +456,7 @@ const onInnerOpen = (open: boolean): void => {
 | `defaultFirstOption?` | `boolean`                                          | `false`    | Highlight the first enabled option when opening.               |
 | `placement?`          | `'bottom' \| 'top'`                                | `'bottom'` | Preferred panel placement.                                     |
 | `adaptive?`           | `boolean`                                          | `true`     | Flip the panel when there is not enough space.                 |
-| `subComponents?`      | `SubComponents`                                    | `—`        | Inner dropdown props and events.                               |
+| `subComponents?`      | `SubComponents`                                    | `{}`       | Inner dropdown props and events.                               |
 
 ### Events
 
