@@ -971,20 +971,20 @@ defineExpose({
 }
 
 .u-select--sm {
-  min-height: var(--uilo-control-height-sm);
+  min-height: max(var(--uilo-control-height-sm), var(--uilo-control-height-touch-min));
   padding: 0 var(--uilo-space-2);
-  font-size: var(--uilo-font-size-12);
+  font-size: var(--uilo-font-size-input-sm);
 }
 
 .u-select--md {
-  min-height: var(--uilo-control-height-md);
-  font-size: var(--uilo-font-size-13);
+  min-height: max(var(--uilo-control-height-md), var(--uilo-control-height-touch-min));
+  font-size: var(--uilo-font-size-input-md);
 }
 
 .u-select--lg {
-  min-height: var(--uilo-control-height-lg);
+  min-height: max(var(--uilo-control-height-lg), var(--uilo-control-height-touch-min));
   padding: 0 var(--uilo-space-4);
-  font-size: var(--uilo-font-size-14);
+  font-size: var(--uilo-font-size-input-lg);
 }
 
 .u-select__control {
@@ -1114,6 +1114,7 @@ defineExpose({
   align-items: center;
   justify-content: space-between;
   gap: var(--uilo-space-2);
+  min-height: var(--uilo-control-height-touch-min);
   padding: var(--uilo-space-2) var(--uilo-space-3);
   border: 0;
   border-radius: var(--uilo-radius-sm);
