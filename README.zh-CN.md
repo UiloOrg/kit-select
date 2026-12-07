@@ -161,7 +161,7 @@ const apply = (): void => {
 .demo-list {
   display: grid;
   gap: var(--uilo-space-4);
-  max-width: 360px;
+  max-width: min(100%, 360px);
 }
 
 .demo-item {
@@ -397,7 +397,7 @@ const onInnerOpen = (open: boolean): void => {
 .select-inner {
   display: grid;
   gap: var(--uilo-space-2);
-  max-width: 320px;
+  max-width: min(100%, 320px);
 }
 
 .select-inner__actions {

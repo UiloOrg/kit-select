@@ -947,7 +947,7 @@ defineExpose({
   gap: var(--uilo-space-2);
   width: 100%;
   padding: 0 var(--uilo-space-3);
-  border: 1px solid var(--uilo-color-border-input);
+  border: var(--uilo-border-width-hairline) solid var(--uilo-color-border-input);
   border-radius: var(--uilo-radius-md);
   background: var(--uilo-color-bg-surface);
   color: var(--uilo-color-text-primary);
@@ -957,7 +957,7 @@ defineExpose({
 .u-select:focus-visible {
   border-color: var(--uilo-color-action-primary);
   outline: var(--uilo-focus-ring-width) solid var(--uilo-color-focus-ring);
-  outline-offset: 1px;
+  outline-offset: var(--uilo-pixel-offset);
 }
 
 .u-select.is-invalid {
@@ -1080,17 +1080,17 @@ defineExpose({
 
 .u-select__arrow {
   flex-shrink: 0;
-  width: 8px;
-  height: 8px;
-  border-right: 1.5px solid var(--uilo-color-text-muted);
-  border-bottom: 1.5px solid var(--uilo-color-text-muted);
-  transform: translateY(-2px) rotate(45deg);
+  width: var(--uilo-size-8);
+  height: var(--uilo-size-8);
+  border-right: var(--uilo-border-width-medium) solid var(--uilo-color-text-muted);
+  border-bottom: var(--uilo-border-width-medium) solid var(--uilo-color-text-muted);
+  transform: translateY(calc(-1 * var(--uilo-size-2))) rotate(45deg);
   pointer-events: none;
   transition: transform var(--uilo-duration-fast) var(--uilo-ease-out);
 }
 
 .u-select.is-open .u-select__arrow {
-  transform: translateY(1px) rotate(225deg);
+  transform: translateY(var(--uilo-pixel-offset)) rotate(225deg);
 }
 
 :global(.u-select__panel) {

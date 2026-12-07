@@ -44,7 +44,7 @@ const onInnerOpen = (open: boolean): void => {
 .select-inner {
   display: grid;
   gap: var(--uilo-space-2);
-  max-width: 320px;
+  max-width: min(100%, var(--uilo-size-320));
 }
 
 .select-inner__actions {

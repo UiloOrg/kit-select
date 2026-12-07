@@ -48,7 +48,7 @@ const apply = (): void => {
 .demo-list {
   display: grid;
   gap: var(--uilo-space-4);
-  max-width: 360px;
+  max-width: min(100%, var(--uilo-size-360));
 }
 
 .demo-item {
