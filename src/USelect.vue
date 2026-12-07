@@ -256,7 +256,7 @@ export interface Expose {
 </script>
 
 <script setup lang="ts">
-import { useComponentSize, useUiloLocale, useComponentProps } from '@uilo/kit-config';
+import { useComponentSize, useInputMode, useUiloLocale, useComponentProps } from '@uilo/kit-config';
 import { UDropdown } from '@uilo/kit-dropdown';
 import { mergeSubEvents, mergeSubProps } from '@uilo/kit-sub-components';
 import { useId } from '@uilo/kit-use-id';
@@ -264,6 +264,13 @@ import { computed, nextTick, onBeforeUnmount, ref, useSlots, watch } from 'vue';
 
 const rawProps = withDefaults(defineProps<Props>(), {
   modelValue: '',
+  size: 'md',
+  id: '',
+  name: '',
+  remoteMethod: undefined,
+  filterMethod: undefined,
+  noDataText: '',
+  noMatchText: '',
   options: () => [],
   placeholder: '',
   disabled: false,
@@ -292,6 +299,8 @@ const props = useComponentProps('USelect', rawProps);
 const slots = useSlots();
 const resolvedSize = useComponentSize(props, ['sm', 'md', 'lg'], 'USelect');
 const { locale } = useUiloLocale();
+const inputMode = useInputMode();
+const isSheet = computed(() => inputMode.value.compactTouch);
 
 const open = ref(false);
 const query = ref('');
@@ -312,6 +321,7 @@ const dropdownProps = computed<Partial<DropdownProps>>(() => {
   const { panelClass, ...rest } = inner?.props ?? {};
   const own: Partial<DropdownProps> = {
     open: open.value,
+    dock: isSheet.value ? 'bottom' : undefined,
     manual: true,
     block: true,
     matchWidth: true,
@@ -887,6 +897,15 @@ defineExpose({
     </div>
 
     <template #content>
+      <input
+        v-if="filterable"
+        class="u-select__mobile-search"
+        type="search"
+        :value="query"
+        :placeholder="placeholder"
+        :aria-label="ariaLabel || placeholder"
+        @input="onInput"
+      />
       <div v-if="isLoading" class="u-select__status">
         {{ loadingText || locale.common.loading }}
       </div>
@@ -1063,7 +1082,7 @@ defineExpose({
 .u-select__tag-close:focus-visible,
 .u-select__clear:focus-visible {
   outline: var(--uilo-focus-ring-width) solid var(--uilo-color-focus-ring);
-  outline-offset: calc(var(--uilo-focus-ring-offset) * -1);
+  outline-offset: calc(-1 * var(--uilo-focus-ring-offset));
 }
 
 .u-select__placeholder {
@@ -1091,6 +1110,41 @@ defineExpose({
 
 .u-select.is-open .u-select__arrow {
   transform: translateY(var(--uilo-pixel-offset)) rotate(225deg);
+}
+
+.u-select__mobile-search {
+  display: none;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: max(var(--uilo-control-height-md), var(--uilo-control-height-touch-min));
+  padding: 0 var(--uilo-space-3);
+  border: var(--uilo-border-width-hairline) solid var(--uilo-color-border-input);
+  border-radius: var(--uilo-radius-md);
+  background: var(--uilo-color-bg-surface);
+  color: var(--uilo-color-text-primary);
+  font-size: var(--uilo-font-size-input-md);
+}
+
+@media (pointer: coarse) and (width < 640px) {
+  .u-select__mobile-search {
+    display: block;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+
+  .u-select__tag-close,
+  .u-select__clear {
+    width: max(var(--uilo-space-4), var(--uilo-control-height-touch-min));
+    height: max(var(--uilo-space-4), var(--uilo-control-height-touch-min));
+  }
+}
+
+:global(html[data-uilo-touch]) .u-select__mobile-search {
+  display: block;
+  position: sticky;
+  top: 0;
+  z-index: 1;
 }
 
 :global(.u-select__panel) {
