@@ -68,6 +68,21 @@ describe('USelect', () => {
     expect(wrapper.emitted('removeTag')?.[0]).toEqual(['zh-CN']);
   });
 
+  it('移动端多选使用草稿并在完成后提交', async () => {
+    wrapper = mountSelect({ multiple: true, modelValue: ['zh-CN'], mobileMode: 'sheet' });
+    await openPanel(wrapper as ReturnType<typeof mountSelect>);
+    const option = panelOptions().find((el) => el.textContent?.includes('English'));
+    option?.click();
+    expect(wrapper.emitted('update:modelValue')).toBeUndefined();
+
+    const confirm = document.querySelector<HTMLButtonElement>(
+      '[data-uilo-drawer-action="confirm"]',
+    );
+    expect(confirm).toBeTruthy();
+    confirm?.click();
+    expect(wrapper.emitted('update:modelValue')?.[0]).toEqual([['zh-CN', 'en-US']]);
+  });
+
   it('远程搜索按输入调用并渲染结果', async () => {
     const matches = (query: string) => (option: (typeof options)[number]) =>
       !query || option.label.includes(query);

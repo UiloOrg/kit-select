@@ -1,4 +1,5 @@
 <script lang="ts">
+import type { DrawerEmits, MobileDrawerProps } from '@uilo/kit-drawer';
 import type { DropdownEmits, DropdownExpose, DropdownProps } from '@uilo/kit-dropdown';
 import type { EventHandlers } from '@uilo/kit-sub-components';
 
@@ -53,6 +54,15 @@ export interface SelectDropdownPart {
 }
 
 /**
+ * 内部抽屉配置。
+ * @en Internal drawer configuration.
+ */
+export interface SelectDrawerPart {
+  props?: Partial<MobileDrawerProps>;
+  events?: EventHandlers<DrawerEmits>;
+}
+
+/**
  * 内部组件配置。
  * @en Internal component configuration.
  */
@@ -62,6 +72,11 @@ export interface SubComponents {
    * @en Internal dropdown.
    */
   dropdown?: SelectDropdownPart;
+  /**
+   * 内部抽屉。
+   * @en Internal drawer.
+   */
+  drawer?: SelectDrawerPart;
 }
 
 /** 下拉选择属性。 */
@@ -197,6 +212,12 @@ export interface Props {
    */
   adaptive?: boolean;
   /**
+   * 移动面板模式；`auto` 按输入能力切换。
+   * @default 'auto'
+   * @en Mobile panel mode; `auto` follows the input capability.
+   */
+  mobileMode?: 'auto' | 'popover' | 'sheet';
+  /**
    * 内部组件配置。
    * @en Internal component configuration.
    */
@@ -256,7 +277,8 @@ export interface Expose {
 </script>
 
 <script setup lang="ts">
-import { useComponentSize, useInputMode, useUiloLocale, useComponentProps } from '@uilo/kit-config';
+import { useComponentSize, useUiloLocale, useComponentProps } from '@uilo/kit-config';
+import { UDrawerActions, UDrawerMobile, useMobileDrawer } from '@uilo/kit-drawer';
 import { UDropdown } from '@uilo/kit-dropdown';
 import { mergeSubEvents, mergeSubProps } from '@uilo/kit-sub-components';
 import { useId } from '@uilo/kit-use-id';
@@ -292,6 +314,7 @@ const rawProps = withDefaults(defineProps<Props>(), {
   defaultFirstOption: false,
   placement: 'bottom',
   adaptive: true,
+  mobileMode: undefined,
   subComponents: () => ({}),
 });
 const emit = defineEmits<Emits>();
@@ -299,10 +322,12 @@ const props = useComponentProps('USelect', rawProps);
 const slots = useSlots();
 const resolvedSize = useComponentSize(props, ['sm', 'md', 'lg'], 'USelect');
 const { locale } = useUiloLocale();
-const inputMode = useInputMode();
-const isSheet = computed(() => inputMode.value.compactTouch);
 
 const open = ref(false);
+const { isSheet, sheetOpen, popoverOpen } = useMobileDrawer({
+  open: () => open.value,
+  mode: () => props.mobileMode,
+});
 const query = ref('');
 const activeIndex = ref(-1);
 const remoteLoading = ref(false);
@@ -320,8 +345,7 @@ const dropdownProps = computed<Partial<DropdownProps>>(() => {
   const inner = props.subComponents?.dropdown;
   const { panelClass, ...rest } = inner?.props ?? {};
   const own: Partial<DropdownProps> = {
-    open: open.value,
-    dock: isSheet.value ? 'bottom' : undefined,
+    open: popoverOpen.value,
     manual: true,
     block: true,
     matchWidth: true,
@@ -335,12 +359,23 @@ const dropdownProps = computed<Partial<DropdownProps>>(() => {
   return { ...merged, panelClass: ['u-select__panel', panelClass].filter(Boolean).join(' ') };
 });
 
+const onOpenChange = (value: boolean): void => {
+  open.value = value;
+};
+
 const dropdownEvents = computed(() =>
   mergeSubEvents(props.subComponents?.dropdown?.events, {
-    'update:open': (value: boolean) => {
-      open.value = value;
-    },
+    'update:open': onOpenChange,
   }),
+);
+
+const drawerProps = computed<MobileDrawerProps>(
+  () =>
+    mergeSubProps(props.subComponents?.drawer?.props ?? {}, {
+      open: sheetOpen.value,
+      withHeader: false,
+      label: props.ariaLabel || props.placeholder || undefined,
+    }) as MobileDrawerProps,
 );
 
 let searchTimer: ReturnType<typeof setTimeout> | undefined;
@@ -354,6 +389,16 @@ const values = computed<SelectValue[]>(() => {
   return value === undefined || value === null || value === '' || Array.isArray(value)
     ? []
     : [value];
+});
+
+const draftValues = ref<SelectValue[]>([]);
+const isDraftMode = computed(() => props.multiple && isSheet.value && open.value);
+const displayValues = computed(() => (isDraftMode.value ? draftValues.value : values.value));
+const syncDraft = (): void => {
+  draftValues.value = [...values.value];
+};
+watch([open, isSheet], ([isOpen, sheet]) => {
+  if (isOpen && sheet && props.multiple) syncDraft();
 });
 
 const sourceOptions = computed<SelectOption[]>(() =>
@@ -376,7 +421,7 @@ const labelOf = (value: SelectValue): string =>
   String(value);
 
 const selectedOptions = computed(() =>
-  values.value.map((value) => ({ value, label: labelOf(value) })),
+  displayValues.value.map((value) => ({ value, label: labelOf(value) })),
 );
 
 const isFiltering = computed(() => props.filterable && open.value);
@@ -398,10 +443,11 @@ const visibleOptions = computed<SelectOption[]>(() => {
 });
 
 const isSelected = (option: SelectOption): boolean =>
-  values.value.some((value) => same(value, option.value));
+  displayValues.value.some((value) => same(value, option.value));
 
 const limitReached = computed(
-  () => props.multiple && props.multipleLimit > 0 && values.value.length >= props.multipleLimit,
+  () =>
+    props.multiple && props.multipleLimit > 0 && displayValues.value.length >= props.multipleLimit,
 );
 
 const optionDisabled = (option: SelectOption): boolean =>
@@ -510,7 +556,7 @@ const openList = (resetQuery = true): void => {
   }
   void nextTick(() => {
     updatePlacement();
-    (inputEl.value ?? rootEl.value)?.focus();
+    if (!isSheet.value) (inputEl.value ?? rootEl.value)?.focus();
   });
 };
 
@@ -518,6 +564,7 @@ const close = (): void => {
   open.value = false;
   query.value = '';
   activeIndex.value = -1;
+  draftValues.value = [];
   clearSearchTimer();
 };
 
@@ -531,31 +578,52 @@ const pick = (option: SelectOption): void => {
   if (optionDisabled(option)) return;
   labelCache.value[String(option.value)] = option.label;
   if (props.multiple) {
-    const exists = values.value.some((value) => same(value, option.value));
+    const current = displayValues.value;
+    const exists = current.some((value) => same(value, option.value));
     const next = exists
-      ? values.value.filter((value) => !same(value, option.value))
-      : [...values.value, option.value];
+      ? current.filter((value) => !same(value, option.value))
+      : [...current, option.value];
+    if (isDraftMode.value) {
+      draftValues.value = next;
+      query.value = '';
+      activeIndex.value = -1;
+      return;
+    }
     emitValue(next);
     query.value = '';
     activeIndex.value = -1;
-    void nextTick(() => (inputEl.value ?? rootEl.value)?.focus());
+    if (!isSheet.value) void nextTick(() => (inputEl.value ?? rootEl.value)?.focus());
     return;
   }
   emitValue(option.value);
   close();
 };
 
+const commitDraft = (): void => {
+  if (!isDraftMode.value) return;
+  emitValue([...draftValues.value]);
+  close();
+};
+
 const remove = (value: SelectValue): void => {
   emit('removeTag', value);
+  if (isDraftMode.value) {
+    draftValues.value = draftValues.value.filter((item) => !same(item, value));
+    return;
+  }
   emitValue(values.value.filter((item) => !same(item, value)));
 };
 
 const clear = (): void => {
   if (props.disabled) return;
+  if (isDraftMode.value) {
+    draftValues.value = [];
+    return;
+  }
   emitValue(props.multiple ? [] : '');
   emit('clear');
   close();
-  void nextTick(() => (inputEl.value ?? rootEl.value)?.focus());
+  if (!isSheet.value) void nextTick(() => (inputEl.value ?? rootEl.value)?.focus());
 };
 
 const create = (): void => {
@@ -563,7 +631,14 @@ const create = (): void => {
   if (!label) return;
   labelCache.value[label] = label;
   if (props.multiple) {
-    emitValue([...values.value, label]);
+    const next = [...displayValues.value, label];
+    if (isDraftMode.value) {
+      draftValues.value = next;
+      query.value = '';
+      activeIndex.value = -1;
+      return;
+    }
+    emitValue(next);
     query.value = '';
     activeIndex.value = -1;
     return;
@@ -840,6 +915,7 @@ defineExpose({
           :aria-required="required ? 'true' : undefined"
           :value="inputValue"
           :placeholder="values.length ? '' : placeholder"
+          :readonly="isSheet"
           :disabled="disabled"
           @input="onInput"
         />
@@ -864,7 +940,7 @@ defineExpose({
         :aria-invalid="invalid ? 'true' : undefined"
         :aria-required="required ? 'true' : undefined"
         :value="inputValue"
-        :readonly="!filterable"
+        :readonly="!filterable || isSheet"
         :placeholder="selectedOptions.length ? '' : placeholder"
         :disabled="disabled"
         @input="onInput"
@@ -900,6 +976,7 @@ defineExpose({
       <input
         v-if="filterable"
         class="u-select__mobile-search"
+        data-uilo-mobile-only="true"
         type="search"
         :value="query"
         :placeholder="placeholder"
@@ -957,6 +1034,79 @@ defineExpose({
       </template>
     </template>
   </UDropdown>
+
+  <UDrawerMobile v-if="isSheet" v-bind="drawerProps" @update:open="onOpenChange">
+    <div
+      :id="listId"
+      class="u-select__panel"
+      role="listbox"
+      :aria-multiselectable="multiple || undefined"
+      data-uilo-mobile-only="true"
+    >
+      <input
+        v-if="filterable"
+        class="u-select__mobile-search"
+        data-uilo-mobile-only="true"
+        type="search"
+        :value="query"
+        :placeholder="placeholder"
+        :aria-label="ariaLabel || placeholder"
+        @input="onInput"
+      />
+      <div v-if="isLoading" class="u-select__status">
+        {{ loadingText || locale.common.loading }}
+      </div>
+      <template v-else>
+        <div
+          v-for="group in optionGroups"
+          :key="group.label || 'default'"
+          class="u-select__group"
+          :role="group.label ? 'group' : undefined"
+          :aria-label="group.label || undefined"
+        >
+          <div v-if="group.label" class="u-select__group-label">{{ group.label }}</div>
+          <button
+            v-for="entry in group.items"
+            :id="`${listId}-${entry.index}`"
+            :key="String(entry.option.value)"
+            type="button"
+            class="u-select__option"
+            :class="{
+              'is-active': entry.index === activeIndex,
+              'is-selected': isSelected(entry.option),
+              'is-disabled': optionDisabled(entry.option),
+            }"
+            role="option"
+            :aria-selected="isSelected(entry.option)"
+            :disabled="optionDisabled(entry.option)"
+            @click="pick(entry.option)"
+            @mouseenter="activeIndex = entry.index"
+          >
+            <slot name="option" :option="entry.option" :selected="isSelected(entry.option)">
+              <span class="u-select__option-label">{{ entry.option.label }}</span>
+            </slot>
+            <span v-if="isSelected(entry.option)" class="u-select__check" aria-hidden="true"
+              >✓</span
+            >
+          </button>
+        </div>
+        <button
+          v-if="showCreate"
+          type="button"
+          class="u-select__option u-select__option--create"
+          @click="create"
+        >
+          {{ locale.common.create }} “{{ query.trim() }}”
+        </button>
+        <div v-if="!visibleOptions.length && !showCreate" class="u-select__status">
+          {{ emptyMessage }}
+        </div>
+      </template>
+    </div>
+    <template #footer>
+      <UDrawerActions :show-confirm="multiple" @cancel="close" @confirm="commitDraft" />
+    </template>
+  </UDrawerMobile>
 </template>
 
 <style scoped>
@@ -972,11 +1122,15 @@ defineExpose({
   color: var(--uilo-color-text-primary);
 }
 
+@media (hover: hover) and (pointer: fine) {
+  .u-select:hover:not(.is-disabled) {
+    border-color: var(--uilo-color-border-strong);
+  }
+}
+
 .u-select:focus-within,
 .u-select:focus-visible {
-  border-color: var(--uilo-color-action-primary);
-  outline: var(--uilo-focus-ring-width) solid var(--uilo-color-focus-ring);
-  outline-offset: var(--uilo-pixel-offset);
+  border-color: var(--uilo-color-border-strong);
 }
 
 .u-select.is-invalid {
@@ -1074,15 +1228,11 @@ defineExpose({
   line-height: var(--uilo-line-height-none);
 }
 
-.u-select__tag-close:hover {
-  background: var(--uilo-color-bg-subtle);
-  color: var(--uilo-color-text-primary);
-}
-
-.u-select__tag-close:focus-visible,
-.u-select__clear:focus-visible {
-  outline: var(--uilo-focus-ring-width) solid var(--uilo-color-focus-ring);
-  outline-offset: calc(-1 * var(--uilo-focus-ring-offset));
+@media (hover: hover) and (pointer: fine) {
+  .u-select__tag-close:hover {
+    background: var(--uilo-color-bg-subtle);
+    color: var(--uilo-color-text-primary);
+  }
 }
 
 .u-select__placeholder {
@@ -1125,22 +1275,77 @@ defineExpose({
   font-size: var(--uilo-font-size-input-md);
 }
 
-@media (pointer: coarse) and (width < 640px) {
+@media (pointer: coarse) {
+  .u-select {
+    padding-inline: var(--uilo-space-3);
+    border-radius: var(--uilo-radius-lg);
+  }
+
+  .u-select__tag {
+    max-width: 100%;
+    white-space: nowrap;
+    font-size: var(--uilo-font-size-13);
+  }
+
+  .u-select__tag-close,
+  .u-select__clear {
+    position: relative;
+    width: var(--uilo-size-16);
+    height: var(--uilo-size-16);
+  }
+
+  .u-select__clear {
+    width: var(--uilo-size-20);
+    height: var(--uilo-size-20);
+  }
+
+  .u-select__tag-close::after,
+  .u-select__clear::after {
+    position: absolute;
+    inset: calc((var(--uilo-size-16) - var(--uilo-control-height-touch-min)) / 2);
+    content: '';
+  }
+
+  .u-select__clear::after {
+    inset: calc((var(--uilo-size-20) - var(--uilo-control-height-touch-min)) / 2);
+  }
+
+  .u-select__arrow {
+    width: var(--uilo-size-10);
+    height: var(--uilo-size-10);
+  }
+
   .u-select__mobile-search {
     display: block;
     position: sticky;
     top: 0;
     z-index: 1;
   }
-
-  .u-select__tag-close,
-  .u-select__clear {
-    width: max(var(--uilo-space-4), var(--uilo-control-height-touch-min));
-    height: max(var(--uilo-space-4), var(--uilo-control-height-touch-min));
-  }
 }
 
-:global(html[data-uilo-touch]) .u-select__mobile-search {
+:global(html[data-uilo-touch] .u-select) {
+  padding-inline: var(--uilo-space-3);
+  border-radius: var(--uilo-radius-lg);
+}
+
+:global(html[data-uilo-touch] .u-select__tag-close),
+:global(html[data-uilo-touch] .u-select__clear) {
+  position: relative;
+}
+
+:global(html[data-uilo-touch] .u-select__tag-close::after) {
+  position: absolute;
+  inset: calc((var(--uilo-size-16) - var(--uilo-control-height-touch-min)) / 2);
+  content: '';
+}
+
+:global(html[data-uilo-touch] .u-select__clear::after) {
+  position: absolute;
+  inset: calc((var(--uilo-size-20) - var(--uilo-control-height-touch-min)) / 2);
+  content: '';
+}
+
+:global(html[data-uilo-touch] .u-select__mobile-search) {
   display: block;
   position: sticky;
   top: 0;
@@ -1164,6 +1369,7 @@ defineExpose({
 }
 
 .u-select__option {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1199,6 +1405,50 @@ defineExpose({
   font-size: var(--uilo-font-size-12);
 }
 
+@media (pointer: coarse) {
+  .u-select__option {
+    justify-content: center;
+    text-align: center;
+  }
+
+  .u-select__option-label {
+    flex: 0 1 auto;
+    text-align: center;
+  }
+
+  .u-select__check {
+    position: absolute;
+    right: var(--uilo-space-3);
+  }
+
+  .u-select__panel {
+    width: 100%;
+    max-width: 100%;
+  }
+}
+
+:global(html[data-uilo-touch] .u-select__option) {
+  justify-content: center;
+  min-height: var(--uilo-size-48);
+  font-size: var(--uilo-font-size-16);
+  text-align: center;
+}
+
+:global(html[data-uilo-touch] .u-select__option-label) {
+  flex: 0 1 auto;
+  text-align: center;
+}
+
+:global(html[data-uilo-touch] .u-select__check) {
+  position: absolute;
+  right: var(--uilo-space-3);
+}
+
+:global(html[data-uilo-touch] .u-select__panel) {
+  width: 100%;
+  max-width: 100%;
+}
+
 .u-select__status {
   padding: var(--uilo-space-3);
   color: var(--uilo-color-text-muted);
@@ -1223,9 +1473,11 @@ defineExpose({
   line-height: var(--uilo-line-height-none);
 }
 
-.u-select__clear:hover {
-  background: var(--uilo-color-bg-subtle);
-  color: var(--uilo-color-text-primary);
+@media (hover: hover) and (pointer: fine) {
+  .u-select__clear:hover {
+    background: var(--uilo-color-bg-subtle);
+    color: var(--uilo-color-text-primary);
+  }
 }
 
 .u-select__tag--more {
@@ -1243,5 +1495,22 @@ defineExpose({
 
 .u-select__option--create {
   color: var(--uilo-color-action-primary);
+}
+
+@media (pointer: coarse) {
+  .u-select__option {
+    min-height: var(--uilo-size-48);
+    font-size: var(--uilo-font-size-16);
+  }
+
+  .u-select__group-label,
+  .u-select__status {
+    font-size: var(--uilo-font-size-14);
+  }
+}
+
+:global(html[data-uilo-touch] .u-select__group-label),
+:global(html[data-uilo-touch] .u-select__status) {
+  font-size: var(--uilo-font-size-14);
 }
 </style>

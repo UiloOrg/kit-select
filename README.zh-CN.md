@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/uilo-kit-lockup-dark.svg" />
+    <img src="./assets/uilo-kit-lockup.svg" alt="Uilo Kit" width="168" />
+  </picture>
+</p>
+
 # USelect 选择器
 
 [English](https://github.com/UiloOrg/kit-select/blob/main/README.md) | 简体中文
@@ -84,7 +91,7 @@ const options = [
 .demo {
   display: grid;
   gap: var(--uilo-space-3);
-  max-width: 420px;
+  max-width: var(--uilo-size-420);
 }
 
 .demo-item {
@@ -161,7 +168,7 @@ const apply = (): void => {
 .demo-list {
   display: grid;
   gap: var(--uilo-space-4);
-  max-width: min(100%, 360px);
+  max-width: min(100%, var(--uilo-size-360));
 }
 
 .demo-item {
@@ -397,7 +404,7 @@ const onInnerOpen = (open: boolean): void => {
 .select-inner {
   display: grid;
   gap: var(--uilo-space-2);
-  max-width: min(100%, 320px);
+  max-width: min(100%, var(--uilo-size-320));
 }
 
 .select-inner__actions {
@@ -436,20 +443,21 @@ const onInnerOpen = (open: boolean): void => {
 | `debounce?`           | `number`                                           | `300`      | 远程搜索防抖毫秒数。                              |
 | `emptyText?`          | `string`                                           | `''`       | 无匹配项时的文案。                                |
 | `loadingText?`        | `string`                                           | `''`       | 远程加载中的文案。                                |
-| `id?`                 | `string`                                           | `—`        | 原生 id。                                         |
-| `name?`               | `string`                                           | `—`        | 原生 name；提交时写入隐藏 input。                 |
+| `id?`                 | `string`                                           | `''`       | 原生 id。                                         |
+| `name?`               | `string`                                           | `''`       | 原生 name；提交时写入隐藏 input。                 |
 | `clearable?`          | `boolean`                                          | `false`    | 是否显示清除按钮。                                |
 | `multipleLimit?`      | `number`                                           | `0`        | 多选上限；0 表示不限制。                          |
 | `collapseTags?`       | `boolean`                                          | `false`    | 多选时是否折叠超出数量的标签。                    |
 | `maxCollapseTags?`    | `number`                                           | `1`        | 折叠时展示的标签数量。                            |
 | `filterMethod?`       | `(query: string, option: SelectOption) => boolean` | `—`        | 自定义本地筛选逻辑。                              |
 | `loading?`            | `boolean`                                          | `false`    | 受控加载状态（与远程加载状态合并）。              |
-| `noDataText?`         | `string`                                           | `—`        | 无选项时的文案。                                  |
-| `noMatchText?`        | `string`                                           | `—`        | 有筛选词但无匹配项时的文案。                      |
+| `noDataText?`         | `string`                                           | `''`       | 无选项时的文案。                                  |
+| `noMatchText?`        | `string`                                           | `''`       | 有筛选词但无匹配项时的文案。                      |
 | `allowCreate?`        | `boolean`                                          | `false`    | 是否允许创建不存在的选项（需配合 `filterable`）。 |
 | `defaultFirstOption?` | `boolean`                                          | `false`    | 打开时是否默认高亮第一项。                        |
 | `placement?`          | `'bottom' \| 'top'`                                | `'bottom'` | 面板首选展开方向。                                |
 | `adaptive?`           | `boolean`                                          | `true`     | 空间不足时是否自动翻转方向。                      |
+| `mobileMode?`         | `'auto' \| 'popover' \| 'sheet'`                   | `—`        | 移动面板模式；`auto` 按输入能力切换。             |
 | `subComponents?`      | `SubComponents`                                    | `{}`       | 内部组件配置。                                    |
 
 ### 事件
@@ -510,6 +518,7 @@ string | number;
 | 字段        | 类型                 | 默认值 | 说明           |
 | ----------- | -------------------- | ------ | -------------- |
 | `dropdown?` | `SelectDropdownPart` | `—`    | 内部下拉菜单。 |
+| `drawer?`   | `SelectDrawerPart`   | `—`    | 内部抽屉。     |
 
 #### `SelectDropdownPart`
 
@@ -519,3 +528,12 @@ string | number;
 | --------- | ------------------------------ | ------ | ---------------- |
 | `props?`  | `Partial<DropdownProps>`       | `—`    | 下拉菜单 props。 |
 | `events?` | `EventHandlers<DropdownEmits>` | `—`    | 下拉菜单事件。   |
+
+#### `SelectDrawerPart`
+
+内部抽屉配置。
+
+| 字段      | 类型                         | 默认值 | 说明 |
+| --------- | ---------------------------- | ------ | ---- |
+| `props?`  | `Partial<MobileDrawerProps>` | `—`    | —    |
+| `events?` | `EventHandlers<DrawerEmits>` | `—`    | —    |

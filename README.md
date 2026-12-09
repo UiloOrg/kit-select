@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/uilo-kit-lockup-dark.svg" />
+    <img src="./assets/uilo-kit-lockup.svg" alt="Uilo Kit" width="168" />
+  </picture>
+</p>
+
 # USelect Select
 
 English | [简体中文](https://github.com/UiloOrg/kit-select/blob/main/README.zh-CN.md)
@@ -86,7 +93,7 @@ const options = [
 .demo {
   display: grid;
   gap: var(--uilo-space-3);
-  max-width: 420px;
+  max-width: var(--uilo-size-420);
 }
 
 .demo-item {
@@ -165,7 +172,7 @@ const apply = (): void => {
 .demo-list {
   display: grid;
   gap: var(--uilo-space-4);
-  max-width: min(100%, 360px);
+  max-width: min(100%, var(--uilo-size-360));
 }
 
 .demo-item {
@@ -403,7 +410,7 @@ const onInnerOpen = (open: boolean): void => {
 .select-inner {
   display: grid;
   gap: var(--uilo-space-2);
-  max-width: min(100%, 320px);
+  max-width: min(100%, var(--uilo-size-320));
 }
 
 .select-inner__actions {
@@ -442,20 +449,21 @@ const onInnerOpen = (open: boolean): void => {
 | `debounce?`           | `number`                                           | `300`      | Remote search debounce in milliseconds.                        |
 | `emptyText?`          | `string`                                           | `''`       | Fallback empty text.                                           |
 | `loadingText?`        | `string`                                           | `''`       | Loading text.                                                  |
-| `id?`                 | `string`                                           | `—`        | Native id.                                                     |
-| `name?`               | `string`                                           | `—`        | Native name; submitted through hidden inputs.                  |
+| `id?`                 | `string`                                           | `''`       | Native id.                                                     |
+| `name?`               | `string`                                           | `''`       | Native name; submitted through hidden inputs.                  |
 | `clearable?`          | `boolean`                                          | `false`    | Show a clear button.                                           |
 | `multipleLimit?`      | `number`                                           | `0`        | Maximum selections in multiple mode; 0 means unlimited.        |
 | `collapseTags?`       | `boolean`                                          | `false`    | Collapse tags above the visible count.                         |
 | `maxCollapseTags?`    | `number`                                           | `1`        | Number of tags kept visible when collapsed.                    |
 | `filterMethod?`       | `(query: string, option: SelectOption) => boolean` | `—`        | Custom local filter predicate.                                 |
 | `loading?`            | `boolean`                                          | `false`    | Controlled loading state.                                      |
-| `noDataText?`         | `string`                                           | `—`        | Text when there are no options.                                |
-| `noMatchText?`        | `string`                                           | `—`        | Text when filtering returns no options.                        |
+| `noDataText?`         | `string`                                           | `''`       | Text when there are no options.                                |
+| `noMatchText?`        | `string`                                           | `''`       | Text when filtering returns no options.                        |
 | `allowCreate?`        | `boolean`                                          | `false`    | Allow creating an option from the query (requires filterable). |
 | `defaultFirstOption?` | `boolean`                                          | `false`    | Highlight the first enabled option when opening.               |
 | `placement?`          | `'bottom' \| 'top'`                                | `'bottom'` | Preferred panel placement.                                     |
 | `adaptive?`           | `boolean`                                          | `true`     | Flip the panel when there is not enough space.                 |
+| `mobileMode?`         | `'auto' \| 'popover' \| 'sheet'`                   | `—`        | Mobile panel mode; `auto` follows the input capability.        |
 | `subComponents?`      | `SubComponents`                                    | `{}`       | Inner dropdown props and events.                               |
 
 ### Events
@@ -516,6 +524,7 @@ Internal component configuration.
 | Field       | Type                 | Default | Description        |
 | ----------- | -------------------- | ------- | ------------------ |
 | `dropdown?` | `SelectDropdownPart` | `—`     | Internal dropdown. |
+| `drawer?`   | `SelectDrawerPart`   | `—`     | Internal drawer.   |
 
 #### `SelectDropdownPart`
 
@@ -525,3 +534,12 @@ Internal dropdown configuration.
 | --------- | ------------------------------ | ------- | ---------------- |
 | `props?`  | `Partial<DropdownProps>`       | `—`     | Dropdown props.  |
 | `events?` | `EventHandlers<DropdownEmits>` | `—`     | Dropdown events. |
+
+#### `SelectDrawerPart`
+
+Internal drawer configuration.
+
+| Field     | Type                         | Default | Description |
+| --------- | ---------------------------- | ------- | ----------- |
+| `props?`  | `Partial<MobileDrawerProps>` | `—`     | —           |
+| `events?` | `EventHandlers<DrawerEmits>` | `—`     | —           |
