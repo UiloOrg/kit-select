@@ -1,7 +1,8 @@
 import { mount } from '@vue/test-utils';
+import { h, nextTick } from 'vue';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import USelect from '../src/USelect.vue';
+import { USelect } from '../src';
 
 const options = [
   { label: '中文', value: 'zh-CN' },
@@ -179,10 +180,13 @@ describe('USelect subComponents API', () => {
     wrapper = mountSelect();
     const exposed = wrapper.vm as unknown as {
       root: HTMLElement | null;
+      focus: () => void;
       subComponents: { dropdown: { toggle: () => void } | null };
     };
     expect(exposed.root).toBe(wrapper.find('.u-select').element);
     expect(exposed.subComponents.dropdown).toBeTruthy();
+    exposed.focus();
+    expect(document.activeElement).toBe(wrapper.find('input.u-select__control').element);
   });
 });
 
@@ -247,5 +251,131 @@ describe('USelect keyboard and accessibility', () => {
     await vi.waitFor(() =>
       expect(document.activeElement).toBe(wrapper?.find('input.u-select__control').element),
     );
+  });
+
+  it('悬停选项更新高亮项', async () => {
+    wrapper = mountSelect();
+    await openPanel(wrapper as ReturnType<typeof mountSelect>);
+    const option = panelOptions()[1]!;
+    option.dispatchEvent(new MouseEvent('mouseenter'));
+    await vi.waitFor(() => expect(option.classList.contains('is-active')).toBe(true));
+  });
+
+  it('多选折叠标签点击后展开全部标签', async () => {
+    wrapper = mountSelect({
+      multiple: true,
+      modelValue: ['zh-CN', 'en-US'],
+      collapseTags: true,
+      maxCollapseTags: 1,
+    });
+    const more = wrapper.find('.u-select__tag--more');
+    expect(more.exists()).toBe(true);
+    expect(wrapper.text()).toContain('中文');
+    expect(wrapper.text()).not.toContain('English');
+
+    await more.trigger('click');
+    await nextTick();
+    expect(wrapper.find('.u-select__tag--more').exists()).toBe(false);
+    expect(wrapper.text()).toContain('中文');
+    expect(wrapper.text()).toContain('English');
+  });
+
+  it('多选 name 为每个值渲染隐藏输入', () => {
+    wrapper = mountSelect({ multiple: true, modelValue: ['zh-CN', 'en-US'], name: 'locales' });
+    const hidden = wrapper.findAll('input[type="hidden"]');
+    expect(hidden).toHaveLength(2);
+    expect(hidden.map((item) => [item.attributes('name'), item.attributes('value')])).toEqual([
+      ['locales', 'zh-CN'],
+      ['locales', 'en-US'],
+    ]);
+  });
+
+  it('无选项时在面板显示空态文案', async () => {
+    wrapper = mountSelect({ options: [], emptyText: '暂无选项' });
+    await wrapper.find('.u-select').trigger('click');
+    await vi.waitFor(() => {
+      const status = document.querySelector('.u-select__panel .u-select__status');
+      expect(status?.textContent).toContain('暂无选项');
+    });
+  });
+
+  it('渲染前后缀插槽并支持分组选项', async () => {
+    wrapper = mount(USelect, {
+      props: {
+        options: [
+          { label: '中文', value: 'zh-CN', group: '语言' },
+          { label: 'English', value: 'en-US', group: '语言' },
+        ],
+      },
+      slots: {
+        prefix: () => h('span', '前'),
+        suffix: () => h('span', '后'),
+      },
+      attachTo: document.body,
+    });
+    expect(wrapper.find('.u-select__prefix').text()).toBe('前');
+    expect(wrapper.find('.u-select__suffix').text()).toBe('后');
+    await openPanel(wrapper as ReturnType<typeof mountSelect>);
+    await vi.waitFor(() =>
+      expect(document.querySelector('.u-select__group-label')?.textContent).toBe('语言'),
+    );
+  });
+
+  it('移动端抽屉支持搜索并显示加载文案', async () => {
+    wrapper = mountSelect({ mobileMode: 'sheet', filterable: true });
+    await openPanel(wrapper as ReturnType<typeof mountSelect>);
+    const search = document.querySelector<HTMLInputElement>('.u-select__mobile-search');
+    expect(search).toBeTruthy();
+    search!.value = 'Eng';
+    search!.dispatchEvent(new Event('input', { bubbles: true }));
+    await vi.waitFor(() => expect(wrapper?.emitted('search')?.at(-1)).toEqual(['Eng']));
+    await vi.waitFor(() => expect(panelOptions()).toHaveLength(1));
+    panelOptions()[0]!.dispatchEvent(new MouseEvent('mouseenter'));
+    await vi.waitFor(() => expect(panelOptions()[0]!.classList.contains('is-active')).toBe(true));
+
+    wrapper.unmount();
+    wrapper = mountSelect({ mobileMode: 'sheet', loading: true, loadingText: '加载中…' });
+    await wrapper.find('.u-select').trigger('click');
+    await vi.waitFor(() => {
+      const status = document.querySelector('.u-select__panel .u-select__status');
+      expect(status?.textContent).toContain('加载中…');
+    });
+  });
+
+  it('移动端抽屉筛选无结果时显示无匹配文案', async () => {
+    wrapper = mountSelect({ mobileMode: 'sheet', filterable: true, noMatchText: '没有匹配项' });
+    await openPanel(wrapper as ReturnType<typeof mountSelect>);
+    const search = document.querySelector<HTMLInputElement>('.u-select__mobile-search');
+    search!.value = 'zzz';
+    search!.dispatchEvent(new Event('input', { bubbles: true }));
+    await vi.waitFor(() => {
+      const status = document.querySelector('.u-select__panel .u-select__status');
+      expect(status?.textContent).toContain('没有匹配项');
+    });
+  });
+
+  it('移动端抽屉允许创建新选项并点击提交', async () => {
+    wrapper = mountSelect({ mobileMode: 'sheet', filterable: true, allowCreate: true });
+    await openPanel(wrapper as ReturnType<typeof mountSelect>);
+    const search = document.querySelector<HTMLInputElement>('.u-select__mobile-search');
+    search!.value = '新语言';
+    search!.dispatchEvent(new Event('input', { bubbles: true }));
+    await vi.waitFor(() =>
+      expect(document.querySelector('.u-select__option--create')).not.toBeNull(),
+    );
+    const create = document.querySelector<HTMLButtonElement>('.u-select__option--create');
+    create?.click();
+    expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual(['新语言']);
+    expect(wrapper.emitted('change')?.at(-1)).toEqual(['新语言']);
+  });
+
+  it('多选禁用时隐藏移除按钮，空值且不可筛选时显示占位', () => {
+    wrapper = mountSelect({ multiple: true, modelValue: ['zh-CN'], disabled: true });
+    expect(wrapper.find('.u-select__tag-close').exists()).toBe(false);
+    wrapper.unmount();
+    wrapper = null;
+
+    wrapper = mountSelect({ multiple: true, placeholder: '请选择' });
+    expect(wrapper.find('.u-select__placeholder').text()).toBe('请选择');
   });
 });
