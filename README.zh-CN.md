@@ -12,7 +12,6 @@
 自定义下拉选择器，支持本地筛选、远程搜索、多选新建、标签折叠、键盘导航与可访问性属性。
 
 - 分类：表单
-- 起始版本：0.1.0
 - 仓库：[UiloOrg/kit-select](https://github.com/UiloOrg/kit-select)
 - 文档：[uiloorg.github.io/kit/zh-CN/components/select](https://uiloorg.github.io/kit/zh-CN/components/select)
 

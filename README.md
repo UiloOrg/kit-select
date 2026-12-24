@@ -12,7 +12,6 @@ English | [简体中文](https://github.com/UiloOrg/kit-select/blob/main/README.
 Custom dropdown select with local filter, remote search, multiple selection, tag creation, collapsed tags, keyboard navigation and accessibility attributes.
 
 - Category: Form
-- Since: 0.1.0
 - Repository: [UiloOrg/kit-select](https://github.com/UiloOrg/kit-select)
 - Documentation: [uiloorg.github.io/kit/components/select](https://uiloorg.github.io/kit/components/select)
 
