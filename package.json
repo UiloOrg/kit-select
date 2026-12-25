@@ -1,7 +1,7 @@
 {
   "name": "@uilo/kit-select",
   "version": "1.0.0",
-  "description": "Uilo base-vue USelect 组件",
+  "description": "USelect component for Uilo base-vue",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",

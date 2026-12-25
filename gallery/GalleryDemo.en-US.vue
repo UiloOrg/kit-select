@@ -5,8 +5,8 @@ import { USelect } from '@uilo/kit-select';
 
 const value = ref('a');
 const options = [
-  { label: '应用 A', value: 'a' },
-  { label: '应用 B', value: 'b' },
+  { label: 'App A', value: 'a' },
+  { label: 'App B', value: 'b' },
 ];
 </script>
 
