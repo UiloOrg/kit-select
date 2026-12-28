@@ -540,19 +540,3 @@ Internal drawer configuration.
 | --------- | ---------------------------- | ------- | ----------- |
 | `props?`  | `Partial<MobileDrawerProps>` | `—`     | —           |
 | `events?` | `EventHandlers<DrawerEmits>` | `—`     | —           |
-
-#### `EventHandlers`
-
-```ts
-{
-  [K in keyof E]?: (...args: E[K] extends unknown[] ? E[K] : never) => void;
-}
-```
-
-#### `OverlayTarget`
-
-Overlay target: element, selector, or null for the default overlay container.
-
-```ts
-HTMLElement | string | null | undefined;
-```
